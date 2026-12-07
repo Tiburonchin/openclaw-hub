@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="OpenClaw Hub v4 — Multi-Agent Omnichannel AI Orchestrator">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A101D"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#111C33"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.1"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.7" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="260" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="260" rx="16" fill="url(#grid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="258.5" rx="15.5" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Subtle architectural node graphic on the right -->
+  <g transform="translate(835, 36)" opacity="0.95">
+    <rect x="0" y="0" width="318" height="188" rx="12" fill="#0B1324" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="18" y="26" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.2">LIVE TELEMETRY SNAPSHOT</text>
+    <circle cx="294" cy="22" r="4.5" fill="#10B981"/>
+
+    <line x1="18" y1="40" x2="300" y2="40" stroke="#1E293B" stroke-width="1"/>
+
+    <text x="18" y="66" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Fast-Tier LLM Latency</text>
+    <text x="300" y="66" text-anchor="end" fill="#38BDF8" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">811–984 ms</text>
+
+    <text x="18" y="96" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Multi-Agent Bus Reliability</text>
+    <text x="300" y="96" text-anchor="end" fill="#10B981" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">96.2% (410/426)</text>
+
+    <text x="18" y="126" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Guardrail Policy Gate</text>
+    <text x="300" y="126" text-anchor="end" fill="#E2E8F0" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">9 Rules · 0 Tokens</text>
+
+    <text x="18" y="156" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Persistence &amp; Stream</text>
+    <text x="300" y="156" text-anchor="end" fill="#E2E8F0" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">SQLite WAL · SSE</text>
+  </g>
+
+  <!-- Left Title Block -->
+  <g transform="translate(54, 52)">
+    <rect x="0" y="0" width="236" height="24" rx="12" fill="#0F2937" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <circle cx="14" cy="12" r="3.5" fill="#38BDF8"/>
+    <text x="26" y="16" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.8">OPENCLAW HUB · V4 ARCHITECTURE</text>
+
+    <text x="0" y="76" fill="#F8FAFC" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="40" font-weight="800" letter-spacing="-0.8">OpenClaw Hub</text>
+    <text x="0" y="110" fill="#CBD5E1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="400">Multi-Agent Omnichannel AI Orchestrator &amp; Mission Control</text>
+
+    <rect x="0" y="128" width="520" height="2.5" rx="1.25" fill="url(#accentLine)"/>
+
+    <!-- Capability Pills -->
+    <g transform="translate(0, 146)" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#CBD5E1">
+      <rect x="0" y="0" width="142" height="26" rx="6" fill="#131F36" stroke="#253654"/>
+      <text x="71" y="17" text-anchor="middle">Multi-LLM Router</text>
+
+      <rect x="152" y="0" width="148" height="26" rx="6" fill="#131F36" stroke="#253654"/>
+      <text x="226" y="17" text-anchor="middle">Local Embeddings</text>
+
+      <rect x="310" y="0" width="146" height="26" rx="6" fill="#131F36" stroke="#253654"/>
+      <text x="383" y="17" text-anchor="middle">Idempotent Outbox</text>
+
+      <rect x="466" y="0" width="144" height="26" rx="6" fill="#131F36" stroke="#253654"/>
+      <text x="538" y="17" text-anchor="middle">SSE Live Console</text>
+    </g>
+  </g>
+</svg>

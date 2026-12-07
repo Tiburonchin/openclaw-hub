@@ -1,0 +1,11 @@
+{
+  "modo": "horario_laboral",
+  "url_bandeja": "https://business.facebook.com/latest/inbox/all?asset_id=YOUR_META_ASSET_ID",
+  "url_instagram": "https://business.facebook.com/latest/inbox/instagram_direct?asset_id=YOUR_META_ASSET_ID",
+  "url_comentarios_fb": "https://business.facebook.com/latest/inbox/facebook?asset_id=YOUR_META_ASSET_ID",
+  "horario_inicio": "08:00",
+  "horario_fin": "20:00",
+  "zona_horaria": "America/Lima",
+  "intervalo_escaneo_seg": 60,
+  "max_reintentos_outbox": 3
+}

@@ -1,0 +1,6 @@
+# Core runtime uses Python 3.11+ standard library (sqlite3, http.server, urllib, json)
+# Optional packages for local semantic embeddings & browser automation:
+sentence-transformers>=3.0.0
+numpy>=1.26.0
+playwright>=1.48.0
+requests>=2.32.0

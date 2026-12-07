@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="OpenClaw Hub v4 System Architecture">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A101D"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="660" rx="16" fill="url(#canvasBg)" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700">OpenClaw Hub v4 — End-to-End Multi-Agent Architecture</text>
+  <text x="36" y="64" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">Omnichannel Ingestion · SQLite WAL Event Bus · Zero-Token Guardrail Gate · Multi-Provider LLM Router · SSE Mission Control</text>
+  <line x1="36" y1="80" x2="1164" y2="80" stroke="#1E293B" stroke-width="1"/>
+
+  <!-- COLUMN 1: CHANNELS & INGESTION -->
+  <g transform="translate(36, 102)">
+    <rect width="230" height="440" rx="12" fill="#0D1628" stroke="#1E293B"/>
+    <text x="16" y="28" fill="#38BDF8" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">1. OMNICHANNEL INGESTION</text>
+
+    <rect x="14" y="46" width="202" height="76" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="68" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Instant Watcher</text>
+    <text x="26" y="86" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_instant_watcher.py</text>
+    <text x="26" y="106" fill="#64748B" font-family="system-ui, sans-serif" font-size="11">Real-time Messenger &amp; IG detect</text>
+
+    <rect x="14" y="138" width="202" height="76" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="160" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Pipeline A — Inbox Scan</text>
+    <text x="26" y="178" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_inbox_scan.py</text>
+    <text x="26" y="198" fill="#64748B" font-family="system-ui, sans-serif" font-size="11">Lead extraction &amp; thread state</text>
+
+    <rect x="14" y="230" width="202" height="76" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="252" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Pipeline B — Comments</text>
+    <text x="26" y="270" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_comment_worker.py</text>
+    <text x="26" y="290" fill="#64748B" font-family="system-ui, sans-serif" font-size="11">Public reply + Private DM 1:1</text>
+
+    <rect x="14" y="322" width="202" height="98" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="344" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Telegram Commander</text>
+    <text x="26" y="362" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">telegram_commander.py</text>
+    <text x="26" y="382" fill="#64748B" font-family="system-ui, sans-serif" font-size="11">Remote ops, mode switching</text>
+    <text x="26" y="400" fill="#64748B" font-family="system-ui, sans-serif" font-size="11">(24/7, business hours, pause)</text>
+  </g>
+
+  <!-- COLUMN 2: ORCHESTRATION, STATE & GUARDRAILS -->
+  <g transform="translate(310, 102)">
+    <rect width="290" height="440" rx="12" fill="#0D1628" stroke="#1E293B"/>
+    <text x="16" y="28" fill="#10B981" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">2. ORCHESTRATION &amp; GUARDRAILS</text>
+
+    <rect x="14" y="46" width="262" height="108" rx="8" fill="#112233" stroke="#1E3A5F"/>
+    <text x="26" y="68" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Hub Core &amp; SQLite WAL</text>
+    <text x="26" y="86" fill="#7DD3FC" font-family="ui-monospace, Menlo, monospace" font-size="10.5">hub_core.py · 14 Relational Tables</text>
+    <text x="26" y="106" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• leads, outbox (idempotency_key)</text>
+    <text x="26" y="123" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• browser_queue, faq_cache, events</text>
+    <text x="26" y="140" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• model_usage_stats, qa_corrections</text>
+
+    <rect x="14" y="170" width="262" height="122" rx="8" fill="#102521" stroke="#10B981" stroke-opacity="0.5"/>
+    <text x="26" y="192" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Unified Agent Bus &amp; Policy Gate</text>
+    <text x="26" y="210" fill="#6EE7B7" font-family="ui-monospace, Menlo, monospace" font-size="10.5">agent_bus.py · 0-Token Validator</text>
+    <text x="26" y="230" fill="#A7F3D0" font-family="system-ui, sans-serif" font-size="11">• Distributed trace_id &amp; correlation_key</text>
+    <text x="26" y="247" fill="#A7F3D0" font-family="system-ui, sans-serif" font-size="11">• 9 deterministic rules (tone, anti-slop,</text>
+    <text x="26" y="263" fill="#A7F3D0" font-family="system-ui, sans-serif" font-size="11">  URL/phone allowlist, artifact blocking)</text>
+    <text x="26" y="280" fill="#A7F3D0" font-family="system-ui, sans-serif" font-size="11">• Persists verdicts in validation_reports</text>
+
+    <rect x="14" y="308" width="262" height="112" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="330" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Supervisor &amp; Autonomous Loop</text>
+    <text x="26" y="348" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_orchestrator.py · supervisor</text>
+    <text x="26" y="368" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Priority queue + deduplication</text>
+    <text x="26" y="385" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Human-in-the-loop MANUAL_REVIEW</text>
+    <text x="26" y="402" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Safe retries &amp; graceful fallback</text>
+  </g>
+
+  <!-- COLUMN 3: AI INTELLIGENCE & MODEL ROUTING -->
+  <g transform="translate(644, 102)">
+    <rect width="260" height="440" rx="12" fill="#0D1628" stroke="#1E293B"/>
+    <text x="16" y="28" fill="#F59E0B" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">3. AI ROUTER &amp; RAG ENGINE</text>
+
+    <rect x="14" y="46" width="232" height="114" rx="8" fill="#211A10" stroke="#F59E0B" stroke-opacity="0.45"/>
+    <text x="26" y="68" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Multi-Provider LLM Router</text>
+    <text x="26" y="86" fill="#FCD34D" font-family="ui-monospace, Menlo, monospace" font-size="10.5">model_router.py</text>
+    <text x="26" y="106" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11">• Groq (Qwen / GPT-OSS · ~0.98s)</text>
+    <text x="26" y="123" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11">• NVIDIA NIM (Nemotron / Kimi)</text>
+    <text x="26" y="140" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11">• OpenRouter fallback + 429 cooldown</text>
+
+    <rect x="14" y="176" width="232" height="98" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="198" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Local Semantic Embeddings</text>
+    <text x="26" y="216" fill="#7DD3FC" font-family="ui-monospace, Menlo, monospace" font-size="10.5">local_embeddings_server.py</text>
+    <text x="26" y="236" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">paraphrase-multilingual-mpnet-v2</text>
+    <text x="26" y="254" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Local FAQ/RAG cosine cache</text>
+
+    <rect x="14" y="290" width="232" height="130" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="312" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Smart Responder &amp; QA</text>
+    <text x="26" y="330" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_smart_responder.py</text>
+    <text x="26" y="346" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_qa_auditor.py</text>
+    <text x="26" y="368" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Grounded KB synthesis</text>
+    <text x="26" y="386" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Post-send audit &amp; auto-repair</text>
+    <text x="26" y="404" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• 7 specialized agent profiles</text>
+  </g>
+
+  <!-- COLUMN 4: DELIVERY & OBSERVABILITY -->
+  <g transform="translate(948, 102)">
+    <rect width="216" height="440" rx="12" fill="#0D1628" stroke="#1E293B"/>
+    <text x="16" y="28" fill="#38BDF8" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.8">4. DELIVERY &amp; UI</text>
+
+    <rect x="14" y="46" width="188" height="122" rx="8" fill="#112233" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <text x="26" y="68" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Mission Control UI</text>
+    <text x="26" y="86" fill="#7DD3FC" font-family="ui-monospace, Menlo, monospace" font-size="10.5">panel/server.py (:18795)</text>
+    <text x="26" y="106" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Real-time SSE /api/stream</text>
+    <text x="26" y="123" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Vector SVG telemetry charts</text>
+    <text x="26" y="140" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• CPU / RAM / Thermal vitals</text>
+    <text x="26" y="157" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Zero-emoji Lucide SVG UI</text>
+
+    <rect x="14" y="186" width="188" height="114" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="208" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Browser Execution</text>
+    <text x="26" y="226" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_browser_actor.py</text>
+    <text x="26" y="242" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">meta_human_send.py</text>
+    <text x="26" y="264" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Human-paced DOM dispatch</text>
+    <text x="26" y="282" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Comment &amp; DM senders</text>
+
+    <rect x="14" y="318" width="188" height="102" rx="8" fill="#132038" stroke="#263959"/>
+    <text x="26" y="340" fill="#F1F5F9" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Health &amp; Verification</text>
+    <text x="26" y="358" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">openclaw_verify.py</text>
+    <text x="26" y="374" fill="#94A3B8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">openclaw_supervisor.sh</text>
+    <text x="26" y="396" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">• Watchdog &amp; E2E probes</text>
+  </g>
+
+  <!-- ARROWS BETWEEN COLUMNS -->
+  <line x1="266" y1="200" x2="306" y2="200" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="266" y1="360" x2="306" y2="360" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="600" y1="200" x2="640" y2="200" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="600" y1="330" x2="640" y2="330" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="904" y1="200" x2="944" y2="200" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="904" y1="350" x2="944" y2="350" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- BOTTOM AGENT ROSTER BAR -->
+  <g transform="translate(36, 562)">
+    <rect width="1128" height="72" rx="10" fill="#0D1628" stroke="#1E293B"/>
+    <text x="18" y="25" fill="#64748B" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="1">SPECIALIZED AGENT ROSTER (7 AGENTS · ISOLATED CONFIGS &amp; MEMORY)</text>
+    <g transform="translate(18, 36)" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#E2E8F0">
+      <rect x="0" y="0" width="144" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="72" y="16" text-anchor="middle">secretario</text>
+      <rect x="156" y="0" width="144" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="228" y="16" text-anchor="middle">fb_inbox</text>
+      <rect x="312" y="0" width="144" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="384" y="16" text-anchor="middle">fb_comments</text>
+      <rect x="468" y="0" width="144" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="540" y="16" text-anchor="middle">reviewer (QA)</text>
+      <rect x="624" y="0" width="144" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="696" y="16" text-anchor="middle">researcher</text>
+      <rect x="780" y="0" width="144" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="852" y="16" text-anchor="middle">developer</text>
+      <rect x="936" y="0" width="156" height="24" rx="5" fill="#132038" stroke="#253654"/><text x="1014" y="16" text-anchor="middle">writer (UI/Copy)</text>
+    </g>
+  </g>
+</svg>

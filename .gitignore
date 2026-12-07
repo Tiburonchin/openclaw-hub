@@ -1,0 +1,28 @@
+# Secrets & local runtime configs
+.env
+.env.*
+!.env.example
+config/meta_business.json
+*.key
+*.pem
+*secret*
+*token*
+
+# Runtime state, databases, leads & PII
+memorias/
+logs/
+sessions/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.jsonl
+leads_*
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store

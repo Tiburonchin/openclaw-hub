@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenClaw · Posgrado UNAC</title>
+  <style>
+    /* shadcn/ui Zinc Dark — Monocromático de alta precisión (mínimos colores, máxima jerarquía) */
+    :root {
+      --bg: #09090b;
+      --surface: #0f0f12;
+      --surface-2: #18181b;
+      --border: #27272a;
+      --border-hi: #3f3f46;
+      --text: #fafafa;
+      --text-2: #d4d4d8;
+      --muted: #a1a1aa;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #27272a transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 999px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid #e4e4e7;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* HEADER LIMPIO — 1 FILA, 3 ZONAS */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .h-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hi);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .sse-dot {
+      position: absolute;
+      right: -3px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      border: 2px solid var(--bg);
+    }
+
+    .sse-dot.off {
+      background: var(--err);
+    }
+
+    .brand-title {
+      font-size: .92rem;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
+
+    .clock-harmony {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .73rem;
+      color: var(--muted);
+    }
+
+    .shift-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: .67rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .shift-badge.in {
+      border-color: rgba(34, 197, 94, .45);
+      color: #86efac;
+    }
+
+    /* PÍLDORAS DE PROCESOS — CONTORNO SUTIL SOLO SI ACTIVO */
+    .h-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .proc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: .73rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color .2s, color .2s, box-shadow .2s;
+    }
+
+    .proc-pill .p-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #52525b;
+    }
+
+    .proc-pill.active {
+      color: var(--text);
+      border-color: var(--border-hi);
+    }
+
+    .proc-pill.active .p-dot {
+      background: var(--ok);
+    }
+
+    .proc-pill.busy {
+      color: var(--text);
+      border-color: #a1a1aa;
+      box-shadow: 0 0 0 1px rgba(250, 250, 250, .12);
+    }
+
+    .proc-pill.busy .p-dot {
+      background: var(--ok);
+      animation: dotPulse 1.1s infinite;
+    }
+
+    /* CONTROLES SHADCN */
+    .h-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    select,
+    button,
+    a.btn-link,
+    input[type="text"],
+    input[type="search"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: .76rem;
+      font-weight: 500;
+      font-family: inherit;
+      transition: border-color .15s, background .15s;
+    }
+
+    button,
+    select,
+    a.btn-link {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover,
+    select:hover,
+    a.btn-link:hover {
+      border-color: var(--border-hi);
+      background: var(--surface-2);
+    }
+
+    button:active,
+    a.btn-link:active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button.primary {
+      background: #fafafa;
+      color: #09090b;
+      border-color: #fafafa;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
+    }
+
+    button.danger {
+      border-color: rgba(239, 68, 68, .4);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, .06);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, .14);
+    }
+
+    /* TABS SHADCN */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: .79rem;
+      font-weight: 500;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .tab-badge {
+      background: var(--surface-2);
+      color: var(--text-2);
+      border: 1px solid var(--border-hi);
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: .67rem;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .view-section {
+      display: none;
+      gap: 16px;
+    }
+
+    .view-section.active {
+      display: grid;
+    }
+
+    /* FLOTA EN VIVO — 5 TARJETAS ARMONICAS MONOCROMATICAS */
+    .fleet-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-size: .9rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+    }
+
+    .stage-sub {
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1120px) {
+      .fleet-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .fleet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .avatar-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 24, 27, 0.55) 0%, var(--bg) 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .22s cubic-bezier(.22, 1, .36, 1), border-color .25s ease, box-shadow .25s ease, background .25s ease;
+    }
+
+    .avatar-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--agent-accent, #71717a), transparent);
+      opacity: .22;
+      transition: opacity .25s ease;
+      pointer-events: none;
+    }
+
+    .avatar-card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--agent-accent, var(--border-hi)) 55%, var(--border-hi));
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .38), 0 0 0 1px color-mix(in srgb, var(--agent-accent, #ffffff) 16%, transparent);
+      background: color-mix(in srgb, var(--surface) 88%, var(--agent-accent, #ffffff) 12%);
+    }
+
+    .avatar-card:hover::after {
+      opacity: .95;
+    }
+
+    .avatar-card:active {
+      transform: translateY(-1px) scale(0.992);
+    }
+
+    .avatar-card[data-mood="working"] {
+      border-color: rgba(34, 197, 94, .65);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, .18), 0 8px 24px rgba(34, 197, 94, .08);
+    }
+
+    .avatar-card[data-mood="working"]::after {
+      opacity: 1;
+      background: linear-gradient(90deg, transparent, #22c55e, #4ade80, transparent);
+    }
+
+    .avatar-card[data-mood="thinking"] {
+      border-color: rgba(234, 179, 8, .55);
+      box-shadow: 0 0 0 1px rgba(234, 179, 8, .12);
+    }
+
+    .avatar-card[data-mood="error"] {
+      border-color: rgba(239, 68, 68, .65);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, .15);
+    }
+
+    .avatar-wrap {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .av-svg {
+      width: 54px;
+      height: 54px;
+      overflow: visible;
+    }
+
+    .av-halo {
+      fill: var(--agent-accent, #71717a);
+      opacity: .06;
+      transform-origin: 26px 26px;
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .avatar-card:hover .av-halo {
+      opacity: .16;
+      transform: scale(1.08);
+    }
+
+    .avatar-card[data-mood="working"] .av-halo {
+      fill: #22c55e;
+      opacity: .16;
+      animation: haloPulse 1.8s ease-in-out infinite;
+    }
+
+    .avatar-card[data-mood="thinking"] .av-halo {
+      fill: #eab308;
+      opacity: .14;
+      animation: haloPulse 2.4s ease-in-out infinite;
+    }
+
+    .avatar-card[data-mood="error"] .av-halo {
+      fill: #ef4444;
+      opacity: .18;
+      animation: haloPulse 1.4s ease-in-out infinite;
+    }
+
+    .av-orbit {
+      fill: none;
+      stroke: var(--agent-accent, var(--border-hi));
+      stroke-width: 1.6;
+      stroke-dasharray: 22 86;
+      stroke-linecap: round;
+      transform-origin: 26px 26px;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .av-orbit-2 {
+      fill: none;
+      stroke: var(--agent-accent, var(--border-hi));
+      stroke-width: 1.1;
+      stroke-dasharray: 8 24;
+      stroke-linecap: round;
+      transform-origin: 26px 26px;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .av-spark {
+      fill: var(--agent-accent, #fafafa);
+      opacity: 0;
+      transform-origin: 26px 26px;
+    }
+
+    .av-body {
+      transform-origin: 26px 26px;
+      animation: breathe 4.2s ease-in-out infinite;
+      animation-delay: var(--av-delay, 0s);
+      transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), opacity .25s ease;
+    }
+
+    .av-shell {
+      transition: stroke .25s ease, fill .25s ease;
+    }
+
+    .av-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 5.4s infinite;
+      animation-delay: var(--av-delay, 0s);
+    }
+
+    .av-eyes-awake,
+    .av-eyes-sleep,
+    .av-eyes-error,
+    .av-think-dots {
+      transition: opacity .3s ease;
+    }
+
+    .av-eyes-sleep,
+    .av-eyes-error,
+    .av-think-dots {
+      opacity: 0;
+    }
+
+    .av-zzz {
+      opacity: 0;
+      font-family: ui-monospace, monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      fill: #71717a;
+    }
+
+    /* Estado IDLE: dormido relajado, pero DESPIERTA al hacer hover */
+    .avatar-card[data-mood="idle"] .av-body {
+      animation: sleepBreathe 5.2s ease-in-out infinite;
+      animation-delay: var(--av-delay, 0s);
+      opacity: 0.86;
+    }
+
+    .avatar-card[data-mood="idle"] .av-eyes-awake {
+      opacity: 0;
+    }
+
+    .avatar-card[data-mood="idle"] .av-eyes-sleep {
+      opacity: 1;
+    }
+
+    .avatar-card[data-mood="idle"] .av-zzz {
+      opacity: 1;
+      animation: floatZzz 3.2s ease-in-out infinite;
+      animation-delay: var(--av-delay, 0s);
+    }
+
+    .avatar-card[data-mood="idle"]:hover .av-body {
+      animation: wakeBounce .45s cubic-bezier(.34, 1.56, .64, 1) forwards;
+      opacity: 1;
+    }
+
+    .avatar-card[data-mood="idle"]:hover .av-eyes-awake {
+      opacity: 1;
+    }
+
+    .avatar-card[data-mood="idle"]:hover .av-eyes-sleep,
+    .avatar-card[data-mood="idle"]:hover .av-zzz {
+      opacity: 0;
+    }
+
+    .avatar-card[data-mood="idle"]:hover .av-orbit {
+      opacity: .55;
+      animation: spin 4.5s linear infinite;
+    }
+
+    /* Estado WORKING: órbita doble + rebote elástico + escaneo ocular */
+    .avatar-card[data-mood="working"] .av-orbit {
+      opacity: 1;
+      stroke: var(--ok);
+      animation: spin 1.9s linear infinite;
+    }
+
+    .avatar-card[data-mood="working"] .av-orbit-2 {
+      opacity: .65;
+      stroke: #4ade80;
+      animation: spinReverse 3.1s linear infinite;
+    }
+
+    .avatar-card[data-mood="working"] .av-spark {
+      opacity: .95;
+      fill: #4ade80;
+      animation: spin 1.9s linear infinite;
+    }
+
+    .avatar-card[data-mood="working"] .av-body {
+      animation: squishyWork 1.45s ease-in-out infinite;
+    }
+
+    .avatar-card[data-mood="working"] .av-shell {
+      stroke: #22c55e;
+    }
+
+    .avatar-card[data-mood="working"] .av-eyes-awake {
+      animation: eyeScan 2.6s ease-in-out infinite;
+    }
+
+    /* Estado THINKING: órbita ámbar + puntos suspensivos flotantes */
+    .avatar-card[data-mood="thinking"] .av-orbit {
+      opacity: 1;
+      stroke: var(--warn);
+      animation: spin 3s linear infinite;
+    }
+
+    .avatar-card[data-mood="thinking"] .av-shell {
+      stroke: #eab308;
+    }
+
+    .avatar-card[data-mood="thinking"] .av-think-dots {
+      opacity: 1;
+    }
+
+    .avatar-card[data-mood="thinking"] .av-td-1 { animation: thinkDot 1.2s ease-in-out infinite 0s; }
+    .avatar-card[data-mood="thinking"] .av-td-2 { animation: thinkDot 1.2s ease-in-out infinite .2s; }
+    .avatar-card[data-mood="thinking"] .av-td-3 { animation: thinkDot 1.2s ease-in-out infinite .4s; }
+
+    /* Estado ERROR: ojos X-X + micro-vibración */
+    .avatar-card[data-mood="error"] .av-body {
+      animation: errorShake 3.4s ease-in-out infinite;
+    }
+
+    .avatar-card[data-mood="error"] .av-shell {
+      stroke: #ef4444;
+    }
+
+    .avatar-card[data-mood="error"] .av-eyes-awake,
+    .avatar-card[data-mood="error"] .av-eyes-sleep {
+      opacity: 0;
+    }
+
+    .avatar-card[data-mood="error"] .av-eyes-error {
+      opacity: 1;
+    }
+
+    /* Modal Inspector de Agente */
+    .agent-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      padding: 16px;
+    }
+
+    .agent-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .agent-modal {
+      width: min(480px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .6);
+      overflow: hidden;
+      transform: translateY(12px) scale(0.97);
+      transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .agent-modal-backdrop.open .agent-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .agent-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .agent-modal-body {
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .agent-modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .av-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .av-name {
+      font-size: .81rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .av-name>span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .av-role {
+      font-size: .7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .av-task {
+      margin-top: 5px;
+      font-size: .69rem;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mood-tag {
+      font-size: .63rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .avatar-card[data-mood="working"] .mood-tag {
+      border-color: rgba(34, 197, 94, .45);
+      color: #86efac;
+    }
+
+    .avatar-card[data-mood="thinking"] .mood-tag {
+      border-color: rgba(234, 179, 8, .45);
+      color: #fde047;
+    }
+
+    .avatar-card[data-mood="error"] .mood-tag {
+      border-color: rgba(239, 68, 68, .45);
+      color: #fca5a5;
+    }
+
+    .process-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 9px 13px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: .76rem;
+    }
+
+    .pb-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .pb-spin {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--border-hi);
+      border-top-color: var(--ok);
+    }
+
+    .pb-spin.running {
+      animation: spin .9s linear infinite;
+    }
+
+    /* KPIs & CARDS */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+      overflow: hidden;
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--kpi-accent, var(--ok)), transparent);
+      opacity: .45;
+      transition: opacity .2s ease;
+    }
+
+    .kpi:hover {
+      transform: translateY(-2px);
+      border-color: var(--kpi-accent, var(--border));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+      background: color-mix(in srgb, var(--surface) 92%, var(--kpi-accent, #ffffff) 8%);
+    }
+
+    .kpi:hover::before {
+      opacity: 1;
+    }
+
+    .kpi:active {
+      transform: translateY(0);
+    }
+
+    .kpi-p1 { --kpi-accent: #22c55e; }
+    .kpi-p2 { --kpi-accent: #f59e0b; }
+    .kpi-kb { --kpi-accent: #38bdf8; }
+    .kpi-sys { --kpi-accent: #a78bfa; }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--kpi-accent, var(--ok));
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--kpi-accent, var(--ok)) 65%, transparent);
+      animation: kpi-pulse 2.2s ease-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes kpi-pulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kpi-accent, var(--ok)) 55%, transparent); }
+      70% { box-shadow: 0 0 0 6px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    @keyframes bar-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .kpi-lbl {
+      font-size: .73rem;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: -.025em;
+      transition: color .2s ease;
+    }
+
+    .kpi-sub {
+      font-size: .71rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .bar-track {
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #e4e4e7;
+      transition: width .55s cubic-bezier(.22, 1, .36, 1), background .25s ease;
+    }
+
+    .bar-fill.ok {
+      background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80, #22c55e);
+      background-size: 200% 100%;
+      animation: bar-shimmer 3.2s linear infinite;
+    }
+
+    .bar-fill.warn {
+      background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24, #f59e0b);
+      background-size: 200% 100%;
+      animation: bar-shimmer 2.4s linear infinite;
+    }
+
+    .bar-fill.err {
+      background: linear-gradient(90deg, #dc2626, #ef4444, #f87171, #ef4444);
+      background-size: 200% 100%;
+      animation: bar-shimmer 1.6s linear infinite;
+    }
+
+    .bar-fill.info {
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc, #38bdf8);
+      background-size: 200% 100%;
+      animation: bar-shimmer 3.2s linear infinite;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-logs {
+      display: grid;
+      grid-template-columns: 0.85fr 1.45fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 980px) {
+
+      .grid-2,
+      .grid-logs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .chart-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .2s ease, box-shadow .22s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hi);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* GRÁFICA FULL-BLEED SIN ESPACIO MUERTO */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .chart-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cm-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+
+    .cm-lbl {
+      font-size: .67rem;
+      color: var(--muted);
+    }
+
+    .cm-val {
+      font-size: .82rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* TABLAS & BADGES MONOCROMATICOS */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .78rem;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(39, 39, 42, .7);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: .68rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      background: var(--surface-2);
+    }
+
+    .badge.ok {
+      border-color: rgba(34, 197, 94, .45);
+      color: #86efac;
+      background: rgba(34, 197, 94, .08);
+    }
+
+    .badge.warn {
+      border-color: rgba(234, 179, 8, .45);
+      color: #fde047;
+      background: rgba(234, 179, 8, .08);
+    }
+
+    .badge.err {
+      border-color: rgba(239, 68, 68, .45);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, .08);
+    }
+
+    /* LOGS DETALLADOS CON FILTROS E INSPECTOR */
+    .log-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .log-toolbar input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .feed {
+      display: grid;
+      gap: 6px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .ev {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: .75rem;
+    }
+
+    .ev-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .69rem;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .ev-detail {
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+
+    .ev details {
+      margin-top: 6px;
+    }
+
+    .ev summary {
+      cursor: pointer;
+      font-size: .7rem;
+      color: var(--muted);
+    }
+
+    .ev pre {
+      margin-top: 5px;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: .69rem;
+      color: var(--text-2);
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .comm-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .comm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .comm-post {
+      font-size: .71rem;
+      color: var(--muted);
+    }
+
+    .comm-text {
+      font-size: .82rem;
+      color: var(--text);
+    }
+
+    .comm-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #18181b;
+      color: #fafafa;
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .48);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: .77rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      pointer-events: none;
+      transition: opacity .22s ease, transform .22s cubic-bezier(.22, 1, .36, 1), border-color .2s ease;
+      z-index: 60;
+      max-width: min(380px, calc(100vw - 32px));
+    }
+
+    .toast::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.ok {
+      border-color: rgba(34, 197, 94, .48);
+    }
+
+    .toast.ok::before {
+      background: var(--ok);
+    }
+
+    .toast.warn {
+      border-color: rgba(234, 179, 8, .48);
+    }
+
+    .toast.warn::before {
+      background: var(--warn);
+    }
+
+    .toast.err {
+      border-color: rgba(239, 68, 68, .5);
+    }
+
+    .toast.err::before {
+      background: var(--err);
+    }
+
+    .v4-caps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: .69rem;
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+    }
+
+    .v4-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .v4-actions button {
+      padding: 4px 9px;
+      font-size: .7rem;
+    }
+
+    @keyframes dotPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .35;
+      }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.95); opacity: .12; }
+      50% { transform: scale(1.12); opacity: .24; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes sleepBreathe {
+      0%, 100% { transform: translateY(0.6px) scale(1, 0.99); }
+      50% { transform: translateY(-1.2px) scale(1.025, 1.015); }
+    }
+
+    @keyframes wakeBounce {
+      0% { transform: scale(0.95, 1.04); }
+      55% { transform: scale(1.06, 0.95) translateY(-1.5px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+
+    @keyframes squishyWork {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      40% { transform: scale(1.065, 0.945) translateY(1px); }
+      72% { transform: scale(0.965, 1.045) translateY(-1.5px); }
+    }
+
+    @keyframes eyeScan {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(1.6px); }
+      75% { transform: translateX(-1.6px); }
+    }
+
+    @keyframes thinkDot {
+      0%, 100% { transform: translateY(0); opacity: .35; }
+      50% { transform: translateY(-2.5px); opacity: 1; }
+    }
+
+    @keyframes errorShake {
+      0%, 86%, 100% { transform: translateX(0); }
+      89% { transform: translateX(-1.8px); }
+      93% { transform: translateX(1.8px); }
+      97% { transform: translateX(-1px); }
+    }
+
+    @keyframes floatZzz {
+      0% { opacity: 0; transform: translate(0, 3px) scale(0.85); }
+      45% { opacity: 0.92; }
+      100% { opacity: 0; transform: translate(4px, -6px) scale(1.08); }
+    }
+
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.12); }
+    }
+
+    /* Badges con punto semántico unificado */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: .71rem;
+      font-weight: 500;
+      letter-spacing: .01em;
+      border: 1px solid #27272a;
+      color: #d4d4d8;
+      background: #18181b;
+    }
+
+    .badge::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #71717a;
+      flex-shrink: 0;
+    }
+
+    .badge.ok {
+      border-color: rgba(34, 197, 94, .32);
+      color: #a7f3d0;
+      background: rgba(34, 197, 94, .08);
+    }
+
+    .badge.ok::before { background: #22c55e; }
+
+    .badge.warn {
+      border-color: rgba(234, 179, 8, .32);
+      color: #fef08a;
+      background: rgba(234, 179, 8, .08);
+    }
+
+    .badge.warn::before { background: #eab308; }
+
+    .badge.err {
+      border-color: rgba(239, 68, 68, .38);
+      color: #fecaca;
+      background: rgba(239, 68, 68, .08);
+    }
+
+    .badge.err::before { background: #ef4444; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="h-left">
+      <div class="brand-mark" title="Estado SSE">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+        <span id="sse-dot" class="sse-dot"></span>
+      </div>
+      <div>
+        <div class="brand-title">OpenClaw · Posgrado UNAC</div>
+        <div class="clock-harmony">
+          <span id="clock" class="mono">Conectando...</span>
+          <span id="shift-badge" class="shift-badge">Horario</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-center">
+      <span id="pill-gateway" class="proc-pill"><span class="p-dot"></span>Gateway</span>
+      <span id="pill-embeddings" class="proc-pill"><span class="p-dot"></span>Embeddings</span>
+      <span id="pill-watcher" class="proc-pill"><span class="p-dot"></span>Vigía</span>
+      <span id="pill-comments" class="proc-pill"><span class="p-dot"></span>Comentarios</span>
+      <span id="pill-browser" class="proc-pill"><span class="p-dot"></span>Navegador</span>
+    </div>
+
+    <div class="h-right">
+      <select id="mode-select" aria-label="Modo">
+        <option value="automatico_horario_laboral">Automático (Horario)</option>
+        <option value="supervision_interactiva">Supervisión Manual</option>
+        <option value="pasada_automatizada">Automático 24/7</option>
+        <option value="pausado">Pausado</option>
+      </select>
+      <button id="btn-sync-scan" class="primary">Escanear</button>
+      <button id="btn-kb-sync">Sync Web UNAC</button>
+      <button id="btn-emergency-stop" class="danger" title="Pausa todos los agentes y detiene cualquier envío en curso">Detener todo</button>
+      <button id="btn-sfx" class="btn-link" type="button" title="Activar/Silenciar sonidos sutiles UI" style="cursor:pointer;">🔊 Sonido</button>
+      <a id="oc-ui-link" class="btn-link" href="http://127.0.0.1:18789/" target="_blank" rel="noopener">Gateway WS</a>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">Resumen</button>
+    <button class="tab-btn" data-tab="leads">Bandeja <span class="tab-badge" id="tb-leads">0</span></button>
+    <button class="tab-btn" data-tab="comments">Comentarios FB/IG <span class="tab-badge"
+        id="tb-comments">0</span></button>
+    <button class="tab-btn" data-tab="agents">Agentes &amp; Modelos</button>
+    <button class="tab-btn" data-tab="logs">Logs &amp; Control</button>
+  </nav>
+
+  <main>
+    <!-- RESUMEN -->
+    <section class="view-section active" data-panel="overview">
+      <div class="fleet-stage">
+        <div class="stage-head">
+          <div>
+            <div class="stage-title">Flota Activa v4 (6 Agentes)</div>
+            <div class="stage-sub">Haz clic en cualquier agente para inspeccionar estado y ejecutar acciones · SSE 1s</div>
+          </div>
+          <span class="badge ok" id="fleet-summary">SSE 1s Activo</span>
+        </div>
+        <div class="fleet-grid" id="fleet-grid"></div>
+        <div class="process-bar">
+          <div class="pb-left"><span id="pb-spin" class="pb-spin"></span><span id="pb-text">En espera</span></div>
+          <div class="mono" style="color:var(--muted);font-size:.72rem;" id="pb-model">Pool multi-modelo</div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi kpi-p1" onclick="document.querySelector('[data-tab=leads]')?.click()" title="Abrir Bandeja Privada (Pipeline A)">
+          <div class="kpi-head">
+            <div class="kpi-lbl">Pipeline A · Bandeja Privada</div>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-val mono" id="k-total">—</div>
+          <div class="kpi-sub" id="k-pend">Pendientes: —</div>
+          <div class="bar-track">
+            <div class="bar-fill ok" id="b-done" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="kpi kpi-p2" onclick="document.querySelector('[data-tab=comments]')?.click()" title="Abrir Comentarios FB/IG (Pipeline B)">
+          <div class="kpi-head">
+            <div class="kpi-lbl">Pipeline B · Comentarios (v4)</div>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-val mono" id="k-comm">—</div>
+          <div class="kpi-sub" id="k-comm-sub">Aislado /inbox/facebook</div>
+          <div class="bar-track">
+            <div class="bar-fill warn" id="b-comm" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="kpi kpi-kb" onclick="document.querySelector('[data-tab=agents]')?.click()" title="Abrir Base de Conocimiento Web-KB UNAC">
+          <div class="kpi-head">
+            <div class="kpi-lbl">Web-KB UNAC &amp; Embeddings ONNX</div>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-val mono" id="k-kb">—</div>
+          <div class="kpi-sub" id="k-kb-sub">Programas · Costos · 768 dims RAM</div>
+          <div class="bar-track">
+            <div class="bar-fill info" id="b-kb" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="kpi kpi-sys" onclick="document.getElementById('pc-meta')?.scrollIntoView({behavior:'smooth',block:'center'})" title="Ver telemetría en vivo del equipo">
+          <div class="kpi-head">
+            <div class="kpi-lbl">Salud del equipo &amp; Cuota 1h</div>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-val mono" id="k-vitals">—</div>
+          <div class="kpi-sub" id="k-vitals-sub">CPU · RAM · Temp · Cuota —</div>
+          <div class="bar-track">
+            <div class="bar-fill ok" id="b-cpu" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIDGETS DUAL-PIPELINE (ARQUITECTURA EN VIVO + INTENCIONES DE COMENTARIOS) -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Arquitectura Dual-Pipeline &amp; Supervisor v4</span>
+            <span class="badge ok" id="sup-v4-badge">v4 · 1920×1080 · Pacing 1.0x</span>
+          </div>
+          <div class="card-body" style="gap:10px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="cm-item">
+                <div class="cm-lbl">Pipeline A · Inbox (Prioridad P1)</div>
+                <div class="cm-val mono" id="dp-a-state">CDP &lt;3s · Messenger/IG</div>
+                <div style="font-size:.69rem;color:var(--muted);margin-top:3px;">meta_inbox_scan + meta_browser_actor v4</div>
+              </div>
+              <div class="cm-item">
+                <div class="cm-lbl">Pipeline B · Comentarios y Reacciones (P2)</div>
+                <div class="cm-val mono" id="dp-b-state">Activo cada 2 min · /inbox/facebook</div>
+                <div style="font-size:.69rem;color:var(--muted);margin-top:3px;" id="dp-b-sub">Marketing + Asistentes · meta_browser_actor v4</div>
+              </div>
+            </div>
+            <div class="v4-caps-bar mono">
+              <span>CDP Doble Pestaña · MutationObserver · FAQ Semántico ONNX</span>
+              <span class="badge ok" style="font-size:.64rem !important;">v4 Ready</span>
+            </div>
+            <div id="sup-v4-metrics" class="mono" style="font-size:.71rem;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);">
+              <span id="sup-v4-counts">Outbox v4: 0 borradores · 0 retry · 0 rev. manual</span>
+              <span class="v4-actions">
+                <button type="button" id="btn-v4-drain" onclick="controlV4Service('actor_v4','drain','Drenar Outbox v4',this)">Drenar Outbox v4</button>
+                <button type="button" id="btn-v4-reconcile" onclick="controlV4Service('supervisor','reconcile','Reconciliar',this)">Reconciliar</button>
+                <button type="button" id="btn-v4-marketing" onclick="controlV4Service('marketing','evaluate','Evaluar 5 Posts Marketing',this)">Evaluar 5 Posts</button>
+                <button type="button" id="btn-v4-embeddings" data-running="1" onclick="toggleEmbeddingsV4(this)">Embeddings ON/OFF</button>
+              </span>
+            </div>
+            <div id="comm-intents-bars" style="display:grid;gap:7px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Salud de la PC en Tiempo Real</span>
+            <span class="mono" style="font-size:.72rem;color:var(--muted)" id="pc-meta">—</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-box">
+              <svg id="vitals-svg" viewBox="0 0 600 165" preserveAspectRatio="none"
+                style="width:100%;height:100%;display:block;"></svg>
+            </div>
+            <div class="chart-metrics">
+              <div class="cm-item">
+                <div class="cm-lbl">CPU Actual</div>
+                <div class="cm-val mono" id="cm-cpu">—</div>
+              </div>
+              <div class="cm-item">
+                <div class="cm-lbl">RAM Usada</div>
+                <div class="cm-val mono" id="cm-ram">—</div>
+              </div>
+              <div class="cm-item">
+                <div class="cm-lbl">RAM Libre</div>
+                <div class="cm-val mono" id="cm-free">—</div>
+              </div>
+              <div class="cm-item">
+                <div class="cm-lbl">Temp / Load</div>
+                <div class="cm-val mono" id="cm-temp">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Activaciones y Tiempos por Agente</span>
+          <span class="badge">SQLite</span>
+        </div>
+        <div class="card-body" id="agent-bars" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Monitor en Tiempo Real: Qué está respondiendo el Agente</span>
+            <span class="badge ok">En Vivo (1s)</span>
+          </div>
+          <div class="card-body">
+            <div class="feed" id="live-replies-feed" style="max-height:280px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Actividad reciente</span><span class="badge"
+              id="ev-count">0</span></div>
+          <div class="card-body">
+            <div class="feed" id="events-feed" style="max-height:280px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Consumo multi-modelo</span><span class="badge">Rotativo</span>
+        </div>
+        <div class="card-body" id="models-mini"></div>
+      </div>
+    </section>
+
+    <!-- BANDEJA -->
+    <section class="view-section" data-panel="leads">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Bandeja Messenger &amp; Instagram Direct</span>
+          <button id="btn-fanout" class="primary">Encolar pendientes</button>
+        </div>
+        <div class="card-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contacto</th>
+                <th>Canal</th>
+                <th>Estado</th>
+                <th>Último mensaje</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMENTARIOS -->
+    <section class="view-section" data-panel="comments">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Comentarios y Reacciones FB/IG</div>
+            <div class="stage-sub" id="comm-quota-label">—</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="comm-mode-select" aria-label="Modo comentarios">
+              <option value="automatico_horario_laboral">Horario Laboral (Automático v4)</option>
+              <option value="pasada_automatizada">Autónomo 24/7 (Automático v4)</option>
+              <option value="supervision_interactiva">Supervisión (Aprobación manual)</option>
+              <option value="pausado">Pausado</option>
+            </select>
+            <button id="btn-comm-scan-now">Escanear comentarios</button>
+            <button id="btn-comm-drip-now" class="primary">Atender 1 comentario</button>
+            <button id="btn-comm-refresh">Actualizar</button>
+          </div>
+        </div>
+        <div class="card-body" id="comments-list"></div>
+      </div>
+    </section>
+
+    <!-- AGENTES & MODELOS + HERRAMIENTAS WEB-KB -->
+    <section class="view-section" data-panel="agents">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Herramientas del Agente Posgrado Web-KB (0 tokens)</div>
+            <div class="stage-sub" id="kb-meta-sub">Consultando estado de kb.sqlite...</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <select id="kb-mode-sel" aria-label="Herramienta KB">
+              <option value="programs">Programas (kb_programs)</option>
+              <option value="costs">Costos &amp; Tasas (kb_costs)</option>
+              <option value="search">Búsqueda FTS5 (Páginas/PDF)</option>
+            </select>
+            <input id="kb-q-input" type="search" placeholder="Ej: sistemas, maestria, costos..." style="min-width:190px;" />
+            <button id="btn-kb-run" class="primary">Consultar KB</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="kb-tools-chips" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="badge ok">posgrado_sync.py</span>
+            <span class="badge ok">kb_query.py --programs</span>
+            <span class="badge ok">kb_query.py --costs</span>
+            <span class="badge ok">kb_query.py --search</span>
+            <span class="badge">Skill: posgrado-web-kb</span>
+          </div>
+          <div id="kb-results" class="feed" style="max-height:260px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Consumo y latencia por modelo gratuito (Groq · NVIDIA ·
+            OpenRouter)</span></div>
+        <div class="card-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Proveedor</th>
+                <th>Llamadas (1h / Total)</th>
+                <th>Tokens (In / Out)</th>
+                <th>Latencia media</th>
+              </tr>
+            </thead>
+            <tbody id="models-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COBERTURA MCP, SKILLS, MEMORIA Y ENTRENAMIENTO QA -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Servidores MCP, Skills &amp; Proveedores</span>
+            <button id="btn-mcp-refresh">Actualizar</button>
+          </div>
+          <div class="card-body" id="mcp-skills-box" style="gap:10px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Explorador de Memoria (Agentes &amp; Sesiones)</span>
+            <span class="badge" id="mem-count">0</span>
+          </div>
+          <div class="card-body" style="gap:8px;">
+            <div id="mem-tabs-box" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <pre id="mem-viewer" class="mono" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:.7rem;max-height:220px;overflow:auto;white-space:pre-wrap;color:var(--text-2);">Selecciona un agente o sesión para inspeccionar su memoria...</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Entrenamiento QA, Correcciones &amp; Registro de Errores</span>
+          <span class="badge" id="qa-stats-badge">—</span>
+        </div>
+        <div class="card-body" style="gap:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="qa-cat-sel">
+              <option value="answers">answers</option>
+              <option value="writing">writing</option>
+              <option value="analysis">analysis</option>
+              <option value="system">system</option>
+            </select>
+            <input id="qa-target-inp" type="text" placeholder="Contacto o tema..." style="width:170px;" />
+            <input id="qa-note-inp" type="text" placeholder="Corrección o regla QA para entrenar al agente..." style="flex:1;min-width:220px;" />
+            <button id="btn-qa-save" class="primary">Guardar corrección QA</button>
+          </div>
+          <div id="qa-corrections-box" class="feed" style="max-height:220px;"></div>
+          <div id="qa-errors-feed" class="feed" style="max-height:200px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGS & CONTROL DETALLADO -->
+    <section class="view-section" data-panel="logs">
+      <div class="grid-logs">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Control de servicios, Autónomo &amp; Ventana Viva</span></div>
+          <div class="card-body" style="gap:10px;">
+            <div id="services-box" style="display:grid;gap:9px;"></div>
+            <div style="border-top:1px solid var(--border);padding-top:10px;display:grid;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div><strong>Modo Autónomo</strong><div class="mono" style="font-size:.7rem;color:var(--muted)" id="auto-status-txt">—</div></div>
+                <button id="btn-auto-toggle">Alternar Autónomo</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div><strong>Ventana Viva (8 min)</strong><div class="mono" style="font-size:.7rem;color:var(--muted)" id="lw-status-txt">—</div></div>
+                <button id="btn-lw-toggle">Activar / Desactivar</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div><strong>Configuración Gerente</strong><div class="mono" style="font-size:.7rem;color:var(--muted)" id="gerente-cfg-txt">—</div></div>
+                <button id="btn-gerente-save">Guardar tono</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Inspector de Logs en Vivo</span>
+            <div class="log-toolbar">
+              <select id="log-src-filter" aria-label="Fuente de log">
+                <option value="all">Todas las fuentes</option>
+                <option value="events">SQLite Events</option>
+                <option value="actividad">Actividad Meta</option>
+                <option value="errors">Errores &amp; QA</option>
+                <option value="agents">Agentes</option>
+              </select>
+              <input id="log-search" type="search" placeholder="Filtrar por agente, contacto, modelo o error..." />
+              <button id="btn-logs-refresh">Refrescar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="feed" id="logs-feed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="agent-modal-backdrop" class="agent-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="am-title">
+    <div class="agent-modal">
+      <div class="agent-modal-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="am-avatar" class="avatar-wrap" style="width:48px;height:48px;"></div>
+          <div>
+            <div id="am-title" style="font-weight:600;font-size:.95rem;">Agente</div>
+            <div id="am-role" style="font-size:.73rem;color:var(--muted);">Rol</div>
+          </div>
+        </div>
+        <button id="am-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="agent-modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="badge" id="am-mood">Estado</span>
+          <span class="mono" style="font-size:.71rem;color:var(--muted);" id="am-arch">Arquitectura v4</span>
+        </div>
+        <div class="cm-item">
+          <div class="cm-lbl">Actividad / Estado Actual</div>
+          <div class="cm-val mono" id="am-task" style="font-size:.78rem;font-weight:500;">—</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-lbl">Detalle Técnico</div>
+          <div id="am-desc" style="font-size:.76rem;color:var(--text-2);margin-top:3px;line-height:1.45;">—</div>
+        </div>
+        <div class="agent-modal-actions" id="am-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.className = 'toast' + (type && type !== 'info' ? ' ' + type : '');
+      void t.offsetWidth;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    async function controlV4Service(service, action, label, btn) {
+      if (btn) btn.disabled = true;
+      showToast(`Ejecutando ${label}...`, 'info');
+      try {
+        const res = await fetch('/api/services/control', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service, action })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.ok && out.ok !== false) {
+          if (typeof SFX !== 'undefined' && SFX.agentDone) SFX.agentDone();
+          showToast(out.message || `${label}: acción completada`, 'ok');
+        } else {
+          showToast(out.error || `Error en ${label}`, 'err');
+        }
+      } catch (e) {
+        showToast(`Error de red en ${label}`, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function toggleEmbeddingsV4(btn) {
+      const isRunning = btn?.dataset?.running === '1';
+      const action = isRunning ? 'stop' : 'start';
+      const label = isRunning ? 'Detener Embeddings ONNX' : 'Iniciar Embeddings ONNX';
+      return controlV4Service('embeddings', action, label, btn);
+    }
+
+    // Motor de micro-sonidos armónicos estilo "Dots" (Web Audio API, 0 archivos externos)
+    const SFX = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('openclaw_sfx') !== '0';
+      let lastAgentTs = 0;
+      const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C5 pentatónica mayor
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function dot(freq, dur = 0.085, vol = 0.032, delay = 0, type = 'sine') {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.012, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.015);
+      }
+
+      function updateBtn() {
+        const b = document.getElementById('btn-sfx');
+        if (b) b.textContent = enabled ? '🔊 Sonido' : '🔇 Silencio';
+      }
+
+      document.addEventListener('pointerdown', () => { if (enabled) ensureCtx(); }, { once: true });
+      const btn = document.getElementById('btn-sfx');
+      if (btn) {
+        updateBtn();
+        btn.addEventListener('click', () => {
+          enabled = !enabled;
+          localStorage.setItem('openclaw_sfx', enabled ? '1' : '0');
+          updateBtn();
+          if (enabled) dot(659.25, 0.09, 0.032, 0, 'sine');
+        });
+      }
+
+      return {
+        tab(idx = 0) {
+          const f = SCALE[idx % SCALE.length];
+          dot(f, 0.075, 0.03, 0, 'sine');
+          dot(f * 1.5, 0.055, 0.012, 0.018, 'triangle');
+        },
+        agentStart() {
+          const t = Date.now();
+          if (t - lastAgentTs < 280) return;
+          lastAgentTs = t;
+          dot(659.25, 0.11, 0.028, 0, 'sine');      // E5
+          dot(880.00, 0.14, 0.026, 0.065, 'sine');  // A5
+        },
+        agentQueue() {
+          const t = Date.now();
+          if (t - lastAgentTs < 280) return;
+          lastAgentTs = t;
+          dot(587.33, 0.09, 0.022, 0, 'sine');      // D5
+        },
+        agentDone() {
+          const t = Date.now();
+          if (t - lastAgentTs < 280) return;
+          lastAgentTs = t;
+          dot(783.99, 0.10, 0.024, 0, 'sine');      // G5
+          dot(1046.50, 0.15, 0.022, 0.06, 'sine');  // C6
+        }
+      };
+    })();
+
+    document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        SFX.tab(idx);
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.dataset.panel === tab));
+        if (tab === 'comments') loadComments();
+        if (tab === 'agents') { loadKbStatus(); loadMcpMemoryQa(); }
+        if (tab === 'logs') { loadServicesAndLogs(); loadControlExtras(); }
+      });
+    });
+
+    function buildAvatarSVG(accentColor = '#52525b') {
+      return `
+        <svg class="av-svg" viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="av-halo" cx="26" cy="26" r="22" />
+          <circle class="av-orbit" cx="26" cy="26" r="23.5" />
+          <circle class="av-orbit-2" cx="26" cy="26" r="20.5" />
+          <circle class="av-spark" cx="26" cy="2.5" r="2.2" />
+          <text class="av-zzz" x="35" y="13">zZ</text>
+          <g class="av-think-dots">
+            <circle class="av-td-1" cx="20" cy="7" r="1.7" fill="#fde047" />
+            <circle class="av-td-2" cx="26" cy="7" r="1.7" fill="#fde047" />
+            <circle class="av-td-3" cx="32" cy="7" r="1.7" fill="#fde047" />
+          </g>
+          <g class="av-body">
+            <rect class="av-shell" x="9" y="11" width="34" height="31" rx="11.5" fill="#141417" stroke="${accentColor}" stroke-width="1.7" />
+            <g class="av-eyes-awake">
+              <circle class="av-eye" cx="20" cy="24" r="2.4" fill="#fafafa" />
+              <circle class="av-eye" cx="32" cy="24" r="2.4" fill="#fafafa" />
+              <circle cx="20.7" cy="23.2" r="0.7" fill="${accentColor}" opacity="0.75" />
+              <circle cx="32.7" cy="23.2" r="0.7" fill="${accentColor}" opacity="0.75" />
+              <path d="M21 32 Q26 35.5 31 32" fill="none" stroke="#d4d4d8" stroke-width="1.6" stroke-linecap="round" />
+            </g>
+            <g class="av-eyes-sleep">
+              <path d="M17.5 24.5 Q20 27 22.5 24.5" fill="none" stroke="#71717a" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M29.5 24.5 Q32 27 34.5 24.5" fill="none" stroke="#71717a" stroke-width="1.6" stroke-linecap="round" />
+              <line x1="23.5" y1="32.5" x2="28.5" y2="32.5" stroke="#52525b" stroke-width="1.5" stroke-linecap="round" />
+            </g>
+            <g class="av-eyes-error">
+              <path d="M18 22 L22 26 M22 22 L18 26" stroke="#fca5a5" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M30 22 L34 26 M34 22 L30 26" stroke="#fca5a5" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M21.5 33.5 Q26 30.5 30.5 33.5" fill="none" stroke="#fca5a5" stroke-width="1.5" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>`;
+    }
+
+    let _fleetCache = {};
+    function openAgentInspector(agentId) {
+      const a = _fleetCache[agentId];
+      if (!a) return;
+      SFX.tab(2);
+      const bd = document.getElementById('agent-modal-backdrop');
+      document.getElementById('am-title').textContent = a.name;
+      document.getElementById('am-role').textContent = a.role;
+      document.getElementById('am-arch').textContent = a.arch || 'Arquitectura v4';
+      document.getElementById('am-task').textContent = a.task;
+      document.getElementById('am-desc').textContent = a.desc || a.role;
+      const avBox = document.getElementById('am-avatar');
+      avBox.style.setProperty('--agent-accent', a.accent || '#71717a');
+      avBox.innerHTML = `<div class="avatar-card" data-mood="${esc(a.mood)}" style="border:none;background:transparent;padding:0;box-shadow:none;pointer-events:none;">${buildAvatarSVG(a.accent)}</div>`;
+      const moodEl = document.getElementById('am-mood');
+      const mCls = a.mood === 'working' ? 'ok' : (a.mood === 'thinking' ? 'warn' : (a.mood === 'error' ? 'err' : ''));
+      moodEl.className = 'badge ' + mCls;
+      moodEl.textContent = a.badge || ({ idle: 'En espera', working: 'Activo', thinking: 'En cola', error: 'Error' }[a.mood] || a.mood);
+      const actBox = document.getElementById('am-actions');
+      actBox.innerHTML = (a.actions || []).map((act, i) => `<button type="button" class="${act.primary ? 'primary' : ''}" data-am-idx="${i}">${esc(act.label)}</button>`).join('');
+      actBox.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          const act = (a.actions || [])[Number(b.dataset.amIdx)];
+          if (act && act.run) act.run(b);
+          bd.classList.remove('open');
+        });
+      });
+      bd.classList.add('open');
+    }
+
+    document.getElementById('am-close')?.addEventListener('click', () => document.getElementById('agent-modal-backdrop')?.classList.remove('open'));
+    document.getElementById('agent-modal-backdrop')?.addEventListener('click', e => {
+      if (e.target.id === 'agent-modal-backdrop') e.target.classList.remove('open');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('agent-modal-backdrop')?.classList.remove('open');
+    });
+
+    function renderFleet(d) {
+      const lc = d.live_cycle || {};
+      const sh = d.services_health || {};
+      const procs = lc.running_procs || [];
+      const activeAgents = new Set(procs.map(p => p.agent));
+      const procByAgent = {};
+      procs.forEach(p => { procByAgent[p.agent] = p.label; });
+
+      const aErr = sh.agent_errors || {};
+      const sup = d.supervisor_v4 || {};
+      const oc = sup.outbox_counts || {};
+      const supPacing = sup.pacing_multiplier ?? 1;
+      const supManual = oc.MANUAL_REVIEW || 0;
+      const supRetry = oc.RETRY_WAIT || 0;
+      const pendLeads = (d.chart_leads?.nuevos || 0) + (d.chart_leads?.volvieron || 0);
+      const cs = d.comments_summary || {};
+      const fleet = [
+        {
+          id: 'gateway', name: 'Gateway OpenClaw', role: 'Orquestación WS & Telegram', accent: '#e4e4e7', arch: 'Puerto :18789',
+          mood: activeAgents.has('secretario') ? 'working' : (!sh.gateway || aErr['secretario'] ? 'error' : 'idle'),
+          badge: !sh.gateway ? 'Detenido' : (aErr['secretario'] ? 'Error' : 'Online'),
+          task: procByAgent['secretario'] || (!sh.gateway ? 'Gateway detenido (:18789)' : (aErr['secretario'] ? `Error: ${aErr['secretario']}` : 'En escucha activa (:18789)')),
+          desc: 'Núcleo de comunicación WebSocket de OpenClaw, puente de notificaciones y enrutamiento de comandos.',
+          actions: [
+            { label: 'Abrir Gateway WS', primary: true, run: () => window.open(d.openclaw_ui_url || 'http://127.0.0.1:18789/', '_blank') },
+            { label: 'Ver Logs & Servicios', run: () => document.querySelector('[data-tab="logs"]')?.click() }
+          ]
+        },
+        {
+          id: 'watcher', name: 'Vigía & Browser', role: 'CDP Doble Pestaña · <3s', accent: '#38bdf8', arch: 'MutationObserver · 0 Recargas',
+          mood: procs.length ? 'working' : (!sh.watcher || aErr['auto_worker'] ? 'error' : 'idle'),
+          badge: !sh.watcher ? 'Detenido' : (aErr['auto_worker'] ? 'Error' : 'En vivo'),
+          task: procs.length ? procs[0].label : (!sh.watcher ? 'Vigía detenido' : (aErr['auto_worker'] ? `Error: ${aErr['auto_worker']}` : 'Ventana viva · 0 recargas (CDP 1s)')),
+          desc: 'Observa Meta Business Suite en tiempo real mediante CDP (/json/list cada 1s) y MutationObserver cada 3s bajo browser_lock sin recargar la página.',
+          actions: [
+            { label: 'Escanear Ahora', primary: true, run: () => document.getElementById('btn-sync-scan')?.click() },
+            { label: 'Reiniciar Vigía', run: (b) => controlV4Service('watcher', 'restart', 'Reiniciar Vigía', b) }
+          ]
+        },
+        {
+          id: 'fb_inbox', name: 'FB / IG Inbox', role: 'Pipeline A · Messenger & IG', accent: '#22c55e', arch: 'Prioridad P1 · Adaptativo',
+          mood: activeAgents.has('fb_inbox') ? 'working' : (aErr['fb_inbox'] ? 'error' : ((d.queue || []).some(q => q.status === 'PENDING') || pendLeads > 0 ? 'thinking' : 'idle')),
+          badge: aErr['fb_inbox'] ? 'Error' : (pendLeads > 0 ? `${pendLeads} pend.` : 'Al día'),
+          task: procByAgent['fb_inbox'] || (aErr['fb_inbox'] ? `Error: ${aErr['fb_inbox']}` : `Pendientes: ${pendLeads} · Atendidos: ${d.chart_leads?.atendidos || 0}`),
+          desc: 'Redacta respuestas formales y naturales (burbujas adaptativas con enlaces en mensaje solitario) bajo la skill impeccable-conversational-copy, consultando Web-KB, Cronograma 2026-B y caché semántico ONNX antes de enviar vía Actor v4.',
+          actions: [
+            { label: 'Abrir Bandeja', primary: true, run: () => document.querySelector('[data-tab="leads"]')?.click() },
+            { label: 'Drenar Outbox v4', run: (b) => controlV4Service('actor_v4', 'drain', 'Drenar Outbox v4', b) }
+          ]
+        },
+        {
+          id: 'fb_comments', name: 'Comentarios & Mkt', role: 'Pipeline B · Goteo & Reacciones', accent: '#f59e0b', arch: 'Marketing + Asistentes v4',
+          mood: activeAgents.has('fb_comments') ? 'working' : (aErr['fb_comments'] ? 'error' : ((cs.pending || 0) > 0 ? 'thinking' : 'idle')),
+          badge: aErr['fb_comments'] ? 'Error' : `${cs.done_hour || 0}/${cs.max_hour || 12}/h`,
+          task: procByAgent['fb_comments'] || (aErr['fb_comments'] ? `Error: ${aErr['fb_comments']}` : `Pendientes: ${cs.pending || 0} · Escaneo cada 2 min`),
+          desc: 'Evalúa publicaciones con estrategia de Marketing (Me gusta + respuesta solo si aporta valor) y mantiene visibilidad orgánica en Facebook/Instagram.',
+          actions: [
+            { label: 'Abrir Comentarios', primary: true, run: () => document.querySelector('[data-tab="comments"]')?.click() },
+            { label: 'Evaluar 5 Posts', run: (b) => controlV4Service('marketing', 'evaluate', 'Evaluar 5 Posts Marketing', b) }
+          ]
+        },
+        {
+          id: 'posgrado_kb', name: 'Web-KB & ONNX', role: 'kb.sqlite + Embeddings (:18805)', accent: '#06b6d4', arch: '0 Tokens · 768 dims RAM',
+          mood: activeAgents.has('posgrado_kb') ? 'working' : (!sh.embeddings || aErr['posgrado_kb'] ? 'error' : 'idle'),
+          badge: !sh.embeddings ? 'ONNX Off' : (aErr['posgrado_kb'] ? 'Error' : 'ONNX Activo'),
+          task: procByAgent['posgrado_kb'] || (!sh.embeddings ? 'Embeddings ONNX detenido (:18805)' : `${d.kb_summary?.programs_count || 52} prog · ${d.kb_summary?.costs_count || 40} costos · FAQ semántico`),
+          desc: 'Combina búsqueda FTS5 en kb.sqlite con similitud coseno local (mpnet-multilingual en RAM) e invalidación automática por mtime tras cada sincronización web.',
+          actions: [
+            { label: 'Consultar Web-KB', primary: true, run: () => document.querySelector('[data-tab="agents"]')?.click() },
+            { label: 'Sync Web UNAC', run: () => document.getElementById('btn-kb-sync')?.click() },
+            { label: sh.embeddings ? 'Apagar ONNX' : 'Encender ONNX', run: (b) => controlV4Service('embeddings', sh.embeddings ? 'stop' : 'start', sh.embeddings ? 'Detener ONNX' : 'Iniciar ONNX', b) }
+          ]
+        },
+        {
+          id: 'supervisor_v4', name: 'Supervisor v4', role: 'Circuit Breaker · Pacing · Outbox', accent: '#a78bfa', arch: '1920×1080 · Max 3 intentos',
+          mood: activeAgents.has('supervisor_v4') ? 'working' : (aErr['supervisor_v4'] ? 'error' : ((supManual > 0 || supRetry > 0 || supPacing > 1) ? 'thinking' : 'idle')),
+          badge: aErr['supervisor_v4'] ? 'Error' : (supPacing > 1 ? `Pacing ${supPacing}x` : 'Protegido'),
+          task: procByAgent['supervisor_v4'] || `Pacing ${supPacing}x · Rev. Manual: ${supManual} · Retry: ${supRetry}`,
+          desc: 'Garantiza estabilidad: recupera filas SENDING atascadas (>5m), aplica backoff exponencial (2m→10m→30m) y escala a revisión manual tras 3 fallos.',
+          actions: [
+            { label: 'Reconciliar Outbox', primary: true, run: (b) => controlV4Service('supervisor', 'reconcile', 'Reconciliar Outbox', b) },
+            { label: 'Drenar Outbox v4', run: (b) => controlV4Service('actor_v4', 'drain', 'Drenar Outbox v4', b) }
+          ]
+        }
+      ];
+
+      const moodLabels = { idle: 'En espera', working: 'Activo', thinking: 'En cola', error: 'Error' };
+      const grid = document.getElementById('fleet-grid');
+      const validIds = new Set(fleet.map(a => a.id));
+      grid.querySelectorAll('.avatar-card').forEach(el => {
+        if (!validIds.has(el.dataset.agentId)) el.remove();
+      });
+
+      fleet.forEach((a, idx) => {
+        _fleetCache[a.id] = a;
+        let card = grid.querySelector(`.avatar-card[data-agent-id="${a.id}"]`);
+        if (!card) {
+          card = document.createElement('div');
+          card.className = 'avatar-card';
+          card.dataset.agentId = a.id;
+          card.dataset.mood = a.mood;
+          card.style.setProperty('--agent-accent', a.accent);
+          card.style.setProperty('--av-delay', `${(idx * 0.55).toFixed(2)}s`);
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.title = `Inspeccionar ${a.name}`;
+          card.innerHTML = `<div class="avatar-wrap">${buildAvatarSVG(a.accent)}</div><div class="av-info"><div class="av-name"><span>${esc(a.name)}</span><span class="mood-tag"></span></div><div class="av-role">${esc(a.role)}</div><div class="av-task mono"></div></div>`;
+          card.addEventListener('click', () => openAgentInspector(a.id));
+          card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAgentInspector(a.id); } });
+          grid.appendChild(card);
+        }
+        if (card.dataset.mood !== a.mood) {
+          const prevMood = card.dataset.mood;
+          card.dataset.mood = a.mood;
+          if (window._fleetReady) {
+            if (a.mood === 'working') SFX.agentStart();
+            else if (a.mood === 'thinking') SFX.agentQueue();
+            else if (prevMood === 'working' && a.mood === 'idle') SFX.agentDone();
+          }
+        }
+        const tag = card.querySelector('.mood-tag');
+        const lbl = a.badge || moodLabels[a.mood] || a.mood;
+        if (tag.textContent !== lbl) tag.textContent = lbl;
+        const taskEl = card.querySelector('.av-task');
+        if (taskEl.textContent !== a.task) { taskEl.textContent = a.task; taskEl.title = a.task; }
+      });
+      window._fleetReady = true;
+
+      document.getElementById('pb-spin').classList.toggle('running', !!lc.running);
+      document.getElementById('pb-text').textContent = lc.running ? lc.label : 'Sistema en reposo · ventana viva sin procesos bloqueantes';
+      const ms = d.model_usage_stats || [];
+      document.getElementById('pb-model').textContent = ms.length ? `Modelo líder: ${ms[0].model_spec} (${ms[0].avg_latency_ms} ms)` : 'Pool gratuito activo';
+    }
+
+    function renderState(d) {
+      document.getElementById('clock').textContent = (d.ts || '').replace(' America/Lima', ' PET');
+      const sb = document.getElementById('shift-badge');
+      sb.textContent = d.in_work_hours ? 'En horario' : 'Fuera de horario';
+      sb.className = 'shift-badge' + (d.in_work_hours ? ' in' : '');
+
+      const sh = d.services_health || {};
+      const busy = !!(d.live_cycle && d.live_cycle.running);
+      const setPill = (id, cls) => { const el = document.getElementById(id); if (el && el.className !== cls) el.className = cls; };
+      setPill('pill-gateway', 'proc-pill' + (sh.gateway ? ' active' : ''));
+      setPill('pill-embeddings', 'proc-pill' + (sh.embeddings ? ' active' : ''));
+      setPill('pill-watcher', 'proc-pill' + (busy ? ' busy' : (sh.watcher ? ' active' : '')));
+      setPill('pill-comments', 'proc-pill' + (sh.comments_active ? ' active' : ''));
+      setPill('pill-browser', 'proc-pill' + (sh.browser ? ' active' : ''));
+
+      const modeSel = document.getElementById('mode-select');
+      if (d.modo && document.activeElement !== modeSel) modeSel.value = d.modo;
+      if (d.openclaw_ui_url) document.getElementById('oc-ui-link').href = d.openclaw_ui_url;
+
+      renderFleet(d);
+
+      const cl = d.chart_leads || {};
+      const sup = d.supervisor_v4 || {};
+      const oc = sup.outbox_counts || {};
+      const pend = (cl.nuevos || 0) + (cl.volvieron || 0);
+      document.getElementById('tb-leads').textContent = pend;
+      document.getElementById('k-total').textContent = cl.total ?? 0;
+      document.getElementById('k-pend').textContent = `Pendientes: ${pend} · Atendidos: ${cl.atendidos ?? 0} · Rev. Manual: ${cl.manual_review ?? oc.MANUAL_REVIEW ?? 0}`;
+      const supBadge = document.getElementById('sup-v4-badge');
+      if (supBadge) {
+        const vp = sup.viewport || { width: 1920, height: 1080 };
+        supBadge.textContent = `v4 · ${vp.width}×${vp.height} · Pacing ${sup.pacing_multiplier ?? 1}x`;
+      }
+      const supCounts = document.getElementById('sup-v4-counts');
+      if (supCounts) {
+        supCounts.textContent = `Outbox v4: ${oc.DRAFTED || 0} borrador · ${oc.RETRY_WAIT || 0} retry · ${oc.MANUAL_REVIEW || 0} rev. manual · ${oc.SENT || 0} enviados`;
+      }
+      const embBtn = document.getElementById('btn-v4-embeddings');
+      if (embBtn) {
+        embBtn.dataset.running = sh.embeddings ? '1' : '0';
+        embBtn.textContent = sh.embeddings ? 'Embeddings: ON' : 'Embeddings: OFF';
+      }
+      const bDone = document.getElementById('b-done');
+      bDone.style.width = (cl.total ? Math.round((cl.atendidos / cl.total) * 100) : 0) + '%';
+      bDone.className = 'bar-fill ' + (pend > 0 ? 'warn' : 'ok');
+
+      const rl = d.rate_limit || { used_hour: 0, max_hour: 28 };
+
+      const kb = d.kb_summary || {};
+      const kKbEl = document.getElementById('k-kb');
+      if (kKbEl) {
+        kKbEl.textContent = `${kb.programs_count || 0} prog · ${kb.costs_count || 0} costos`;
+        document.getElementById('k-kb-sub').textContent = `${kb.pages_count || 0} págs web · Embeddings ${sh.embeddings ? 'ONNX Activo' : 'Apagado'}`;
+        const bKb = document.getElementById('b-kb');
+        if (bKb) {
+          bKb.style.width = sh.embeddings ? '100%' : '35%';
+          bKb.className = 'bar-fill ' + (sh.embeddings ? 'info' : 'warn');
+        }
+      }
+
+      const modeLabels = {
+        pasada_automatizada: 'Auto 24/7',
+        automatico_horario_laboral: 'Horario laboral',
+        supervision_interactiva: 'Supervisión',
+        pausado: 'Pausado'
+      };
+      const cs = d.comments_summary || { pending: 0, done_hour: 0, max_hour: 12, modo: 'automatico_horario_laboral', intents: [] };
+      document.getElementById('tb-comments').textContent = cs.pending;
+      document.getElementById('k-comm').textContent = `${cs.done_hour} / ${cs.max_hour}/h`;
+      document.getElementById('k-comm-sub').textContent = `Pendientes: ${cs.pending} · Modo: ${modeLabels[cs.modo] || cs.modo}`;
+      const dpB = document.getElementById('dp-b-state');
+      if (dpB) {
+        dpB.textContent = `${modeLabels[cs.modo] || cs.modo} · ${cs.done_hour}/${cs.max_hour}/h · ${cs.pending} pend.`;
+      }
+      const dpBSub = document.getElementById('dp-b-sub');
+      if (dpBSub) {
+        dpBSub.textContent = `Escaneo cada 2 min · Marketing + Asistentes (react/reply v4)`;
+      }
+      const bComm = document.getElementById('b-comm');
+      const commPct = cs.done_hour > 0
+        ? Math.min(100, Math.round((cs.done_hour / (cs.max_hour || 1)) * 100))
+        : (cs.pending > 0 ? 18 : 100);
+      bComm.style.width = commPct + '%';
+      bComm.className = 'bar-fill ' + (cs.pending > 0 && cs.done_hour === 0 ? 'warn' : 'ok');
+
+      const intents = cs.intents || [];
+      const intentMap = { INFO_ACADEMICA: 'Consultas académicas', FELICITACION: 'Felicitaciones', STICKER: 'Stickers / Reacciones', QUEJA_ESCALAR: 'Escalados', OTRO: 'Otros comentarios' };
+      const iSig = intents.map(x => `${x.intent_type}:${x.c}`).join('|');
+      if (window._lastIntentSig !== iSig) {
+        window._lastIntentSig = iSig;
+        const maxI = Math.max(1, ...intents.map(x => Number(x.c || 0)));
+        document.getElementById('comm-intents-bars').innerHTML = intents.length ? intents.map(x => {
+          const pct = Math.round((Number(x.c || 0) / maxI) * 100);
+          return `<div style="font-size:.73rem;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${esc(intentMap[x.intent_type] || x.intent_type)}</span><span class="mono" style="color:var(--muted)">${x.c}</span></div><div class="bar-track" style="margin-top:0;"><div class="bar-fill info" style="width:${pct}%"></div></div></div>`;
+        }).join('') : '<div style="font-size:.74rem;color:var(--muted)">Ejecuta "Escanear comentarios" para poblar el desglose por intención.</div>';
+      }
+
+      const v = d.vitals || {};
+      const ramPct = v.ram_pct ?? v.ram_used_pct ?? 0;
+      const tempTxt = v.temp_c ? `${v.temp_c}°C` : '—';
+      const cpuVal = Number(v.cpu_pct ?? 0);
+      document.getElementById('k-vitals').textContent = `${cpuVal}% CPU`;
+      document.getElementById('k-vitals-sub').textContent = `RAM ${ramPct}% · ${tempTxt} · Cuota ${rl.used_hour}/${rl.max_hour}/h`;
+      const bCpu = document.getElementById('b-cpu');
+      bCpu.style.width = Math.min(100, cpuVal) + '%';
+      bCpu.className = 'bar-fill ' + (cpuVal >= 85 ? 'err' : (cpuVal >= 65 ? 'warn' : 'ok'));
+      document.getElementById('pc-meta').textContent = `Disco ${v.disk_pct ?? v.disk_used_pct ?? 0}% · SSE 1s`;
+      document.getElementById('cm-cpu').textContent = `${v.cpu_pct ?? 0}%`;
+      document.getElementById('cm-ram').textContent = `${v.ram_used_gb ?? '—'}/${v.ram_total_gb ?? '—'} GB`;
+      document.getElementById('cm-free').textContent = `${v.ram_avail_gb ?? '—'} GB`;
+      document.getElementById('cm-temp').textContent = `${tempTxt} / ${v.load_1m ?? 0}`;
+
+      // Gráfica SVG full-bleed (600x165, sin espacio muerto)
+      const hist = v.history || [];
+      if (hist.length >= 1) {
+        const series = hist.length === 1 ? [hist[0], hist[0]] : hist;
+        const W = 600, H = 165, topPad = 14, botPad = 12;
+        const pts = (key) => series.map((h, i) => {
+          const x = (i / Math.max(series.length - 1, 1)) * W;
+          const y = (H - botPad) - (Math.min(100, Number(h[key] || 0)) / 100) * (H - topPad - botPad);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const cpuPts = pts('cpu'), ramPts = pts('ram');
+        document.getElementById('vitals-svg').innerHTML = `
+          <defs>
+            <linearGradient id="cpuFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22c55e" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="44" x2="600" y2="44" stroke="#27272a" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+          <line x1="0" y1="88" x2="600" y2="88" stroke="#27272a" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+          <line x1="0" y1="132" x2="600" y2="132" stroke="#27272a" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+          <polygon fill="url(#cpuFill)" points="0,${H} ${cpuPts} ${W},${H}"/>
+          <polyline fill="none" stroke="#a1a1aa" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" points="${ramPts}"/>
+          <polyline fill="none" stroke="#22c55e" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${cpuPts}"/>
+        `;
+      }
+
+      // Barras por agente
+      const at = d.agent_timings || [];
+      const atSig = at.map(x => `${x.agent}:${x.runs}:${x.last_ts}`).join('|');
+      if (window._lastAtSig !== atSig) {
+        window._lastAtSig = atSig;
+        const maxRuns = Math.max(1, ...at.map(x => Number(x.runs || 0)));
+        document.getElementById('agent-bars').innerHTML = at.length ? at.map(x => {
+          const pct = Math.round((Number(x.runs || 0) / maxRuns) * 100);
+          return `<div style="font-size:.75rem;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong class="mono">${esc(x.agent)}</strong><span class="mono" style="color:var(--muted)">${x.runs} ejecuciones · ${esc(String(x.last_ts || '').slice(11, 19))}</span></div><div class="bar-track" style="margin-top:0;"><div class="bar-fill ok" style="width:${pct}%"></div></div></div>`;
+        }).join('') : '<div style="font-size:.77rem;color:var(--muted)">Sin activaciones aún.</div>';
+      }
+
+      // Monitor en Tiempo Real de Envíos y Respuestas (Bandeja + Comentarios)
+      const rr = d.recent_replies_live || { inbox: [], comments: [] };
+      const statusMap = {
+        SENT: ['ok', 'Enviado'],
+        FAILED: ['err', 'Falló'],
+        PENDING: ['warn', 'Pendiente'],
+        DRAFTED: ['warn', 'Borrador IA'],
+        SENDING: ['warn', 'Enviando'],
+        RETRY_WAIT: ['warn', 'Reintento prog.'],
+        MANUAL_REVIEW: ['err', 'Revisión manual'],
+        CANCELLED_ALREADY_SENT: ['', 'Ya respondido'],
+      };
+      const mergedReplies = [
+        ...(rr.comments || []).map(c => ({ ts: c.created_at || '', who: c.autor, kind: `Comentario (${c.action_type})`, cls: 'ok', statusLabel: 'Enviado', rawStatus: 'SENT', lastError: '', text: c.reply_text || 'Reacción Me gusta', model: c.model_used || '' })),
+        ...(rr.inbox || []).map(o => {
+          let txt = '';
+          try { const p = JSON.parse(o.payload_json || '{}'); txt = Array.isArray(p.messages) ? p.messages.join(' | ') : (p.text || o.payload_json || ''); } catch(e) { txt = o.payload_json || ''; }
+          const [cls, statusLabel] = statusMap[o.status] || ['', o.status || 'Desconocido'];
+          return { ts: o.updated_at || '', who: o.target, kind: o.channel, cls, statusLabel, rawStatus: o.status || '', lastError: (o.last_error || '').trim(), errorCode: o.error_code || '', nextRetry: o.next_retry_at || '', attempts: o.attempts || 0, text: txt, model: '' };
+        })
+      ].sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 14);
+      const rrSig = mergedReplies.map(x => `${x.ts}:${x.who}:${x.rawStatus}:${x.lastError.slice(0, 40)}`).join('|');
+      if (window._lastRrSig !== rrSig) {
+        window._lastRrSig = rrSig;
+        document.getElementById('live-replies-feed').innerHTML = mergedReplies.length ? mergedReplies.map(x => `
+          <div class="ev">
+            <div class="ev-meta">
+              <span class="mono"><strong>${esc(x.who)}</strong> · ${esc(x.kind)}</span>
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span class="badge ${x.cls}">${esc(x.statusLabel)}${x.attempts >= 1 && (x.rawStatus === 'FAILED' || x.rawStatus === 'RETRY_WAIT' || x.rawStatus === 'MANUAL_REVIEW') ? ` (${x.attempts}/3)` : ''}</span>
+                <span class="mono">${esc(String(x.ts).slice(11, 19))}</span>
+              </span>
+            </div>
+            <div class="ev-detail">${esc(String(x.text).slice(0, 220))}</div>
+            ${x.lastError && (x.rawStatus === 'FAILED' || x.rawStatus === 'MANUAL_REVIEW' || x.rawStatus === 'RETRY_WAIT') ? `<div class="mono" style="font-size:.69rem;color:#fca5a5;margin-top:4px;">${x.nextRetry ? `[Retry ${esc(x.nextRetry.slice(11,19))}] ` : ''}${esc(x.lastError.slice(0, 180))}</div>` : ''}
+            ${x.model ? `<div class="mono" style="font-size:.67rem;color:var(--muted);margin-top:3px;">Modelo: ${esc(x.model)}</div>` : ''}
+          </div>`).join('') : '<div class="ev">Sin respuestas enviadas aún.</div>';
+      }
+
+      // Eventos
+      const evs = d.events || [];
+      document.getElementById('ev-count').textContent = evs.length;
+      const evSig = evs.map(e => `${e.id || ''}:${e.status}`).join('|');
+      if (window._lastEvSig !== evSig) {
+        window._lastEvSig = evSig;
+        document.getElementById('events-feed').innerHTML = evs.map(e => `
+          <div class="ev">
+            <div class="ev-meta"><span class="mono">${esc(e.agent)} · ${esc(e.action)}</span><span class="mono">${esc((e.ts || '').slice(11, 19))}</span></div>
+            <div class="ev-detail">${esc(e.target)} <span class="badge ${e.status === 'ok' ? 'ok' : (e.status === 'failed' ? 'err' : '')}">${esc(e.status)}</span></div>
+          </div>`).join('') || '<div class="ev">Sin eventos recientes.</div>';
+      }
+
+      // Modelos
+      const ms = d.model_usage_stats || [];
+      const msSig = ms.map(m => `${m.model_spec}:${m.calls_total}:${m.avg_latency_ms}`).join('|');
+      if (window._lastMsSig !== msSig) {
+        window._lastMsSig = msSig;
+        document.getElementById('models-mini').innerHTML = ms.length ? ms.map(m => `
+          <div style="display:flex;justify-content:space-between;font-size:.76rem;padding:6px 0;border-bottom:1px solid var(--border);">
+            <span class="mono">${esc(m.model_spec)}</span>
+            <span class="mono" style="color:var(--muted)">${m.calls_total} req · ${m.avg_latency_ms} ms</span>
+          </div>`).join('') : '<div style="font-size:.76rem;color:var(--muted)">Sin telemetría aún.</div>';
+        document.getElementById('models-tbody').innerHTML = ms.length ? ms.map(m => `
+          <tr><td class="mono">${esc(m.model_spec)}</td><td><span class="badge">${esc(m.provider)}</span></td><td class="mono">${m.calls_hour} / ${m.calls_total}</td><td class="mono">${m.tokens_in} / ${m.tokens_out}</td><td class="mono">${m.avg_latency_ms} ms</td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted)">Sin telemetría.</td></tr>';
+      }
+
+      // Leads
+      const leads = (d.leads || []).slice(0, 30);
+      const leadsSig = leads.map(l => `${l.nombre}:${l.pendiente}:${l.estado_chat}:${l.fecha_hilo}`).join('|');
+      if (window._lastLeadsSig !== leadsSig) {
+        window._lastLeadsSig = leadsSig;
+        document.getElementById('leads-tbody').innerHTML = leads.map(l => {
+          const isManual = l.estado_chat === 'MANUAL_REVIEW' || String(l.requiere_asistencia_especializada || '').toUpperCase() === 'SI';
+          const isPend = !isManual && String(l.pendiente || '').startsWith('SI');
+          const bCls = isManual ? 'err' : (isPend ? 'warn' : 'ok');
+          const bTxt = isManual ? 'Revisión manual' : (isPend ? 'Pendiente' : 'Respondido');
+          return `
+          <tr>
+            <td><strong>${esc(l.nombre)}</strong><div style="font-size:.7rem;color:var(--muted)">${esc(l.fecha_hilo)}</div></td>
+            <td><span class="badge">${esc(l.canal)}</span></td>
+            <td><span class="badge ${bCls}">${bTxt}</span></td>
+            <td style="max-width:360px;color:var(--text-2)">${esc((l.ultimo_mensaje || '').slice(0, 140))}</td>
+            <td><button class="btn-reply-lead" data-contact="${esc(l.nombre)}">Responder</button></td>
+          </tr>`;
+        }).join('');
+      }
+
+      if (window.gsap && !window._gsapDone) {
+        window._gsapDone = true;
+        gsap.from('.avatar-card, .kpi', { y: 8, opacity: 0, duration: 0.4, stagger: 0.035, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
+    }
+
+    async function loadComments() {
+      try {
+        const res = await fetch('/api/comments');
+        const d = await res.json();
+        const cfg = d.config || {};
+        document.getElementById('comm-mode-select').value = cfg.modo || 'goteo_gradual';
+        document.getElementById('comm-quota-label').textContent = `Cuota: ${d.done_hour || 0} / ${cfg.max_por_hora || 3} en 1h · ${(d.posts || []).length} publicaciones`;
+        const list = d.comments || [];
+        const intentMap = { INFO_ACADEMICA: 'Consulta', FELICITACION: 'Felicitación', STICKER: 'Sticker', QUEJA_ESCALAR: 'Escalar', OTRO: 'Comentario' };
+        const statusMap = { PENDING: 'Pendiente', REACTED: 'Reaccionado', REPLIED: 'Respondido', SKIPPED: 'Omitido', ESCALATED: 'Escalado' };
+        document.getElementById('comments-list').innerHTML = list.length ? list.map(c => `
+          <div class="comm-item" data-hash="${esc(c.comment_hash)}">
+            <div class="comm-top">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>${esc(c.autor)}</strong> <span class="badge">${esc(intentMap[c.intent_type] || c.intent_type)}</span> <span class="badge ${c.status === 'PENDING' ? 'warn' : (c.status === 'ESCALATED' ? 'err' : 'ok')}">${esc(statusMap[c.status] || c.status)}</span></div>
+              <span class="mono" style="font-size:.7rem;color:var(--muted)">${esc(c.created_at)}</span>
+            </div>
+            <div class="comm-post">Publicación: ${esc((c.post_title || '').slice(0, 120))}</div>
+            <div class="comm-text">${esc(c.texto)}</div>
+            <input type="text" class="comm-input" placeholder="Respuesta personalizada opcional (vacío = IA natural)" value="${esc(c.draft_reply || '')}" />
+            <div class="comm-actions">
+              <button class="primary btn-comm-act" data-act="reply">Reaccionar y responder</button>
+              <button class="btn-comm-act" data-act="react">Solo Me gusta</button>
+              <button class="danger btn-comm-act" data-act="skip">Omitir</button>
+            </div>
+          </div>`).join('') : '<div style="font-size:.8rem;color:var(--muted)">No hay comentarios pendientes.</div>';
+      } catch (e) { showToast('Error cargando comentarios'); }
+    }
+
+    async function loadServicesAndLogs() {
+      try {
+        const src = document.getElementById('log-src-filter')?.value || 'all';
+        const q = encodeURIComponent(document.getElementById('log-search')?.value || '');
+        const [sRes, lRes] = await Promise.all([fetch('/api/services'), fetch(`/api/full-logs?source=${src}&q=${q}`)]);
+        const sData = await sRes.json();
+        const lData = await lRes.json();
+        document.getElementById('services-box').innerHTML = (sData.services || []).map(s => {
+          const canControl = s.id === 'watcher';
+          const pidsTxt = (s.pids && s.pids.length) ? `PID ${s.pids.join(', ')}` : (s.running ? 'Puerto activo' : 'Detenido');
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;gap:10px;flex-wrap:wrap;">
+            <div><div><strong>${esc(s.name || s.id)}</strong> <span class="badge ${s.running ? 'ok' : 'err'}">${s.running ? 'Activo' : 'Detenido'}</span></div><div class="mono" style="font-size:.69rem;color:var(--muted);margin-top:2px;">${esc(pidsTxt)}</div></div>
+            <div style="display:flex;gap:6px;">${canControl ? `<button class="btn-svc" data-svc="${esc(s.id)}" data-act="restart">Reiniciar</button><button class="danger btn-svc" data-svc="${esc(s.id)}" data-act="stop">Detener</button>` : `<span class="badge">Monitoreado</span>`}</div>
+          </div>`;
+        }).join('');
+
+        document.getElementById('logs-feed').innerHTML = (lData.logs || []).slice(0, 60).map(l => {
+          const srcName = l._source || l.source || 'hub';
+          const ts = String(l.timestamp || l.ts || '').replace('T', ' ').slice(0, 19);
+          const status = l.result || l.status || 'ok';
+          const stCls = /fail|err/i.test(status) ? 'err' : (/ok|sent/i.test(status) ? 'ok' : '');
+          const modelInfo = l.model_used || l.model_type ? ` · ${l.model_used || l.model_type}` : '';
+          const durInfo = l.duration_seconds ? ` (${l.duration_seconds}s)` : '';
+          const tokInfo = (l.tokens_in || l.tokens_out) ? ` · ${l.tokens_in || 0}↓/${l.tokens_out || 0}↑ tok` : '';
+          const summary = l.message || `${l.agent || 'system'} → ${l.action || 'event'} · ${l.target || '-'}${modelInfo}${durInfo}${tokInfo}`;
+          const rawJson = JSON.stringify(l, null, 2);
+          return `<div class="ev">
+            <div class="ev-meta">
+              <span class="mono">${esc(srcName)}</span>
+              <span style="display:flex;gap:6px;align-items:center;"><span class="badge ${stCls}">${esc(status)}</span><span class="mono">${esc(ts)}</span></span>
+            </div>
+            <div class="ev-detail">${esc(summary)}</div>
+            <details><summary>Ver payload completo (JSON)</summary><pre class="mono">${esc(rawJson)}</pre></details>
+          </div>`;
+        }).join('') || '<div class="ev">Sin registros para este filtro.</div>';
+      } catch (e) { }
+    }
+
+    document.addEventListener('click', async e => {
+      const leadBtn = e.target.closest('.btn-reply-lead');
+      if (leadBtn) {
+        const contact = leadBtn.dataset.contact;
+        await fetch('/api/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact }) });
+        showToast(`Respuesta encolada: ${contact}`);
+      }
+      const commBtn = e.target.closest('.btn-comm-act');
+      if (commBtn) {
+        const card = commBtn.closest('.comm-item');
+        commBtn.disabled = true;
+        try {
+          const res = await fetch('/api/comments/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: commBtn.dataset.act, comment_hash: card.dataset.hash, reply_text: card.querySelector('.comm-input').value }) });
+          const out = await res.json();
+          showToast(out.ok ? `Acción ${commBtn.dataset.act} completada` : `Error: ${out.error || 'falló'}`);
+          loadComments();
+        } catch (err) {
+          showToast('Error ejecutando acción');
+        } finally {
+          commBtn.disabled = false;
+        }
+      }
+      const svcBtn = e.target.closest('.btn-svc');
+      if (svcBtn) {
+        await fetch('/api/services/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: svcBtn.dataset.svc, action: svcBtn.dataset.act }) });
+        showToast(`Servicio ${svcBtn.dataset.svc}: ${svcBtn.dataset.act}`);
+        setTimeout(loadServicesAndLogs, 800);
+      }
+    });
+
+    document.getElementById('mode-select').addEventListener('change', async e => {
+      await fetch('/api/mode', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo: e.target.value }) });
+      showToast('Modo actualizado');
+    });
+    document.getElementById('comm-mode-select').addEventListener('change', async e => {
+      await fetch('/api/comments/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'set_mode', modo: e.target.value }) });
+      showToast('Modo de comentarios actualizado');
+      loadComments();
+    });
+    document.getElementById('btn-sync-scan').addEventListener('click', async () => {
+      await fetch('/api/services/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: 'scanner', action: 'run' }) });
+      showToast('Escaneo iniciado');
+    });
+    document.getElementById('btn-kb-sync').addEventListener('click', async () => {
+      await fetch('/api/services/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service: 'kb_sync', action: 'run' }) });
+      showToast('Sincronizando posgradounac.edu.pe...');
+    });
+    document.getElementById('btn-emergency-stop').addEventListener('click', async () => {
+      if (!confirm('¿Detener inmediatamente todos los envíos, pausar el Vigía y poner Bandeja y Comentarios en PAUSADO?')) return;
+      const res = await fetch('/api/emergency-stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const out = await res.json();
+      showToast(out.message || 'Parada de emergencia ejecutada');
+    });
+    document.getElementById('btn-fanout').addEventListener('click', async () => {
+      await fetch('/api/orchestrate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      showToast('Fan-out encolado');
+    });
+    document.getElementById('btn-comm-refresh').addEventListener('click', loadComments);
+    document.getElementById('btn-comm-scan-now').addEventListener('click', async () => {
+      await fetch('/api/comments/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'scan_comments' }) });
+      showToast('Escáner dedicado de comentarios (Pipeline B) iniciado');
+    });
+    document.getElementById('btn-comm-drip-now').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-comm-drip-now');
+      btn.disabled = true;
+      showToast('Atendiendo 1 comentario pendiente...');
+      try {
+        const res = await fetch('/api/comments/action', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ action: 'drip_now' }) });
+        const out = await res.json();
+        showToast(out.ok ? (out.skipped ? `Omitido: ${out.reason}` : `Comentario atendido (${out.action})`) : 'Error atendiendo comentario');
+        loadComments();
+      } catch (e) { showToast('Error ejecutando goteo'); } finally { btn.disabled = false; }
+    });
+    document.getElementById('btn-logs-refresh').addEventListener('click', loadServicesAndLogs);
+    document.getElementById('log-src-filter').addEventListener('change', loadServicesAndLogs);
+    document.getElementById('log-search').addEventListener('input', () => { clearTimeout(window._ls); window._ls = setTimeout(loadServicesAndLogs, 220); });
+
+    async function loadKbStatus() {
+      try {
+        const res = await fetch('/api/kb?mode=status');
+        const d = await res.json();
+        const m = d.meta || {};
+        document.getElementById('kb-meta-sub').textContent = `Último sync: ${(m.last_sync_utc || '—').slice(0,19)} UTC · ${m.pages_count || 0} páginas · ${m.programs_count || 0} programas · ${m.costs_count || 0} costos · WhatsApp: ${d.whatsapp_oficial || '+51 900 000 000'}`;
+      } catch (e) {}
+    }
+
+    async function runKbQuery() {
+      const mode = document.getElementById('kb-mode-sel').value;
+      const q = document.getElementById('kb-q-input').value.trim() || 'all';
+      const kbCard = document.querySelector('.avatar-card[data-agent-id="posgrado_kb"]');
+      if (kbCard) kbCard.dataset.mood = 'working';
+      const box = document.getElementById('kb-results');
+      box.innerHTML = '<div class="ev">Consultando kb.sqlite en RAM (<5 ms)...</div>';
+      try {
+        const res = await fetch(`/api/kb?mode=${encodeURIComponent(mode)}&q=${encodeURIComponent(q)}`);
+        const d = await res.json();
+        const items = d.programs || d.costs || d.results || [];
+        box.innerHTML = items.length ? items.map(it => {
+          const metaRight = [it.facultad, it.modalidad, it.duracion, it.monto].filter(Boolean).join(' · ');
+          const links = [
+            it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none;">Web</a>` : '',
+            it.brochure_url ? `<a href="${esc(it.brochure_url)}" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none;">Brochure PDF</a>` : ''
+          ].filter(Boolean).join(' · ');
+          return `
+          <div class="ev">
+            <div class="ev-meta"><span class="mono">${esc(it.tipo || it.categoria || it.category || 'kb')}</span><span class="mono">${esc(metaRight)}${links ? ' · ' + links : ''}</span></div>
+            <div class="ev-detail"><strong>${esc(it.nombre || it.title || it.concepto || '')}</strong> ${it.snippet ? '— ' + esc(it.snippet) : (it.detalles ? `<div style="font-size:.7rem;color:var(--muted);margin-top:2px;">${esc(String(it.detalles).slice(0, 180))}</div>` : '')}</div>
+          </div>`;
+        }).join('') : '<div class="ev">Sin resultados para esa consulta.</div>';
+        loadKbStatus();
+      } catch (e) {
+        box.innerHTML = '<div class="ev">Error consultando /api/kb</div>';
+      } finally {
+        setTimeout(() => { if (kbCard) kbCard.dataset.mood = 'idle'; }, 1200);
+      }
+    }
+
+    document.getElementById('btn-kb-run').addEventListener('click', runKbQuery);
+    document.getElementById('kb-q-input').addEventListener('keydown', e => { if (e.key === 'Enter') runKbQuery(); });
+
+    let _memItems = [];
+    async function sendQaCorrection(id) {
+      showToast(`Enviando disculpa y corrección #${id}...`);
+      const res = await fetch('/api/qa-corrections/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      }).then(r => r.json()).catch(() => ({ ok: false }));
+      if (res.ok) {
+        SFX.agentDone();
+        showToast(`Disculpa y corrección enviada a ${res.contact}`);
+      } else {
+        showToast(`Error enviando corrección: ${res.error || 'revisa logs'}`);
+      }
+      loadMcpMemoryQa();
+    }
+
+    async function loadMcpMemoryQa() {
+      try {
+        const qaBox = document.getElementById('qa-corrections-box');
+        if (qaBox) {
+          const qr = await fetch('/api/qa-corrections').then(r => r.json()).catch(() => ({ items: [] }));
+          const qitems = qr.items || [];
+          qaBox.innerHTML = qitems.length ? qitems.map(c => `
+            <div class="feed-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="flex:1;">
+                <div><strong>${esc(c.contact)}</strong> <span class="badge ${c.status === 'PENDING' ? 'warn' : 'ok'}">${esc(c.status)}</span></div>
+                <div style="font-size:.72rem;color:var(--muted);margin-top:2px;">Motivo: ${esc(c.issue_reason)}</div>
+                <div style="font-size:.71rem;color:var(--text-2);margin-top:4px;">${esc((c.corrected_messages || []).join(' | '))}</div>
+              </div>
+              ${c.status === 'PENDING' ? `<button class="primary" style="white-space:nowrap;" onclick="sendQaCorrection(${c.id})">Enviar disculpa</button>` : ''}
+            </div>
+          `).join('') : '<div style="font-size:.73rem;color:var(--muted);padding:4px 0;">Sin correcciones pendientes del QA Auditor.</div>';
+        }
+      } catch (e) {}
+      try {
+        const [mcpR, maR, msR, trR, erR] = await Promise.all([
+          fetch('/api/mcp-status'), fetch('/api/memory/agents'), fetch('/api/memory/sessions'),
+          fetch('/api/training-data'), fetch('/api/error-logs')
+        ]);
+        const [mcp, ma, ms, tr, er] = await Promise.all([mcpR.json(), maR.json(), msR.json(), trR.json(), erR.json()]);
+        const mcpList = mcp.mcp_servers || mcp.mcps || [];
+        const mcpChips = mcpList.map(m => `<span class="badge ok">MCP: ${esc(m.name || m)}</span>`).join('');
+        const skillChips = (mcp.skills || []).slice(0, 14).map(s => `<span class="badge">${esc(s.name || s)}</span>`).join('');
+        document.getElementById('mcp-skills-box').innerHTML = `
+          <div><div class="cm-lbl" style="margin-bottom:5px;">Servidores MCP</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${mcpChips || '<span class="badge">Sin MCPs</span>'}</div></div>
+          <div><div class="cm-lbl" style="margin-bottom:5px;">Skills Activas (${(mcp.skills || []).length})</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${skillChips || '<span class="badge">Sin skills</span>'}</div></div>`;
+
+        _memItems = [...(ma.items || []), ...(ms.items || [])];
+        document.getElementById('mem-count').textContent = _memItems.length;
+        document.getElementById('mem-tabs-box').innerHTML = _memItems.map((it, idx) => `<button class="btn-mem-pick" data-idx="${idx}">${esc(it.kind === 'agents' ? 'Agente' : 'Sesión')}: ${esc(it.id)}</button>`).join('') || '<span class="badge">Sin carpetas</span>';
+
+        const td = tr.training_data || tr.data || [];
+        const qaCount = (typeof tr.total_entries === 'number') ? tr.total_entries : (Array.isArray(td) ? td.length : Object.keys(td).length);
+        document.getElementById('qa-stats-badge').textContent = `${qaCount} muestras QA`;
+        const errs = er.logs || er.errors || [];
+        document.getElementById('qa-errors-feed').innerHTML = errs.slice(0, 20).map(e => `
+          <div class="ev"><div class="ev-meta"><span class="mono">${esc(e.category || 'qa')} · ${esc(e.agent || '')}</span><span class="mono">${esc(String(e.timestamp || '').slice(0,19))}</span></div>
+          <div class="ev-detail">${esc(e.target || '')}: ${esc(e.correction_suggestion || e.error_code || e.result || '')}</div></div>`).join('') || '<div class="ev">Sin registros QA aún.</div>';
+      } catch (e) {}
+    }
+
+    async function loadControlExtras() {
+      try {
+        const [aR, lwR, gR] = await Promise.all([fetch('/api/autonomous-status'), fetch('/api/live-window-status'), fetch('/api/gerente-config')]);
+        const [a, lw, g] = await Promise.all([aR.json(), lwR.json(), gR.json()]);
+        document.getElementById('auto-status-txt').textContent = `${a.habilitado ? 'Habilitado' : 'Deshabilitado'} · ${a.en_horario ? 'En horario' : 'Fuera'} (${a.respuestas_hora?.usadas || 0}/${a.respuestas_hora?.maximas || 20}/h)`;
+        const lws = lw.status || lw;
+        window._lwActive = !!lws.active;
+        document.getElementById('lw-status-txt').textContent = lws.active ? `Activa (${lws.minutes_remaining || 0} min)` : 'Inactiva';
+        document.getElementById('gerente-cfg-txt').textContent = `Modo: ${g.gerente?.modo || g.modo || 'activo'} · Reglas cargadas`;
+      } catch (e) {}
+    }
+
+    document.addEventListener('click', e => {
+      const mb = e.target.closest('.btn-mem-pick');
+      if (mb) {
+        const it = _memItems[Number(mb.dataset.idx)];
+        if (it) document.getElementById('mem-viewer').textContent = JSON.stringify({ id: it.id, kind: it.kind, config: it.config, recent_logs: (it.logs || []).slice(0, 8) }, null, 2);
+      }
+    });
+    document.getElementById('btn-mcp-refresh').addEventListener('click', loadMcpMemoryQa);
+    document.getElementById('btn-qa-save').addEventListener('click', async () => {
+      const note = document.getElementById('qa-note-inp').value.trim();
+      if (!note) return;
+      await fetch('/api/error-logs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category: document.getElementById('qa-cat-sel').value, target: document.getElementById('qa-target-inp').value || 'General', correction_suggestion: note }) });
+      document.getElementById('qa-note-inp').value = '';
+      showToast('Corrección QA guardada');
+      loadMcpMemoryQa();
+    });
+    document.getElementById('btn-auto-toggle').addEventListener('click', async () => {
+      const r = await fetch('/api/autonomous/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const d = await r.json(); showToast(d.message || 'Autónomo actualizado'); loadControlExtras();
+    });
+    document.getElementById('btn-lw-toggle').addEventListener('click', async () => {
+      const next = !window._lwActive;
+      await fetch('/api/live-window-status', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: next, minutes: next ? 8 : 0 }) });
+      showToast(next ? 'Ventana viva activada (8 min)' : 'Ventana viva desactivada'); loadControlExtras();
+    });
+    document.getElementById('btn-gerente-save').addEventListener('click', async () => {
+      await fetch('/api/gerente-config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tono: 'natural_cercano_unac' }) });
+      showToast('Configuración de Gerente guardada'); loadControlExtras();
+    });
+
+    const es = new EventSource('/api/stream');
+    es.onmessage = ev => { document.getElementById('sse-dot').classList.remove('off'); try { renderState(JSON.parse(ev.data)); } catch (e) { } };
+    es.onerror = () => document.getElementById('sse-dot').classList.add('off');
+    fetch('/api/state').then(r => r.json()).then(renderState).catch(() => { });
+  </script>
+</body>
+
+</html>
